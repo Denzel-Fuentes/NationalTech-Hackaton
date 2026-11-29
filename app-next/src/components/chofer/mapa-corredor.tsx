@@ -30,6 +30,12 @@ interface Props {
   paradas: Parada[];
 }
 
+// Pueblos muy cercanos en el mapa: su nombre va a un costado para no encimarse.
+const AL_COSTADO: Record<string, "izquierda" | "derecha"> = { mataral: "izquierda", pampagrande: "derecha" };
+
+// Halo del color del fondo para que el texto se lea sobre el trazo de la ruta.
+const HALO = { stroke: "var(--background)", strokeWidth: 6, paintOrder: "stroke" as const, strokeLinejoin: "round" as const };
+
 export function MapaCorredor({ catalogos, corredor, paradas }: Props) {
   const { localidades, mercado } = catalogos;
   const ruta = corredor?.geometry.coordinates ?? [];
@@ -67,6 +73,9 @@ export function MapaCorredor({ catalogos, corredor, paradas }: Props) {
         {localidades.map((loc, indice) => {
           const [x, y] = proyectar(loc.lon, loc.lat);
           const arriba = indice % 2 === 0;
+          const costado = AL_COSTADO[loc.id];
+          const tx = costado === "izquierda" ? x - 18 : costado === "derecha" ? x + 18 : x;
+          const ancla = costado === "izquierda" ? "end" : costado === "derecha" ? "start" : "middle";
           const ordenes = ordenPorLocalidad.get(loc.id) ?? [];
           return (
             <g key={loc.id}>
@@ -85,23 +94,24 @@ export function MapaCorredor({ catalogos, corredor, paradas }: Props) {
                 );
               })}
               <text
-                x={x}
+                x={tx}
                 y={arriba ? y - 30 : y + 46}
-                textAnchor="middle"
+                textAnchor={ancla}
+                style={HALO}
                 fontSize={22}
                 fontWeight={ordenes.length ? 700 : 400}
                 className="fill-foreground"
               >
                 {loc.nombre}
               </text>
-              <text x={x} y={arriba ? y - 54 : y + 70} textAnchor="middle" fontSize={16} className="fill-muted-foreground">
+              <text x={tx} y={arriba ? y - 54 : y + 70} textAnchor={ancla} fontSize={16} style={HALO} className="fill-muted-foreground">
                 {numero(loc.km_mercado)} km
               </text>
             </g>
           );
         })}
         <rect x={mx - 14} y={my - 14} width={28} height={28} rx={5} className="fill-foreground" />
-        <text x={mx - 4} y={my - 28} textAnchor="end" fontSize={20} fontWeight={700} className="fill-foreground">
+        <text x={mx - 4} y={my - 28} textAnchor="end" fontSize={20} fontWeight={700} style={HALO} className="fill-foreground">
           Mercado mayorista
         </text>
       </svg>
