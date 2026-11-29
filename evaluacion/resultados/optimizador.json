@@ -1,10 +1,10 @@
 {
   "escenarios": 200,
   "cargas_por_escenario": 8,
-  "coincide_con_el_optimo": "98/200",
-  "brecha_media_pct": 1.79,
-  "brecha_p90_pct": 6.89,
-  "brecha_maxima_pct": 26.73,
-  "ahorro_medio_frente_a_ir_solos_pct": 59.4,
+  "coincide_con_el_optimo": "151/200",
+  "brecha_media_pct": 0.75,
+  "brecha_p90_pct": 1.73,
+  "brecha_maxima_pct": 15.15,
+  "ahorro_medio_frente_a_ir_solos_pct": 59.8,
   "nota": "Escenarios sintéticos sobre las distancias reales del corredor. La brecha es cuánto más caro sale el plan de la heurística que el mejor agrupamiento posible."
 }

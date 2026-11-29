@@ -2,7 +2,8 @@
 
 El corredor es prácticamente una sola carretera, así que el orden de recojo está
 forzado (del punto más lejano al más cercano) y el problema se reduce a decidir
-qué cargas van juntas en qué camión.
+qué cargas van juntas en qué camión. Se resuelve en dos pasos: un agrupamiento
+voraz y una búsqueda local que lo mejora.
 """
 from .costos import (Entorno, camion_para, costo_recorrido, costo_solo, km_ida,
                      ordenar_recojo, repartir)
@@ -34,30 +35,102 @@ def armar_viajes(cargas: list[dict], entorno: Entorno) -> dict:
             pendientes.append({**carga, "_solo": solo})
 
     # Del más lejano al más cercano; a igual distancia, primero la carga más pesada.
-    pendientes.sort(key=lambda c: (-entorno.km_destino(c["localidad"]), -c["peso_kg"], str(c["id"])))
+    pendientes.sort(key=_orden_carga(entorno))
+
+    grupos = _mejorar(_agrupar(pendientes, entorno), entorno)
 
     viajes = []
+    for grupo in grupos:
+        grupo.sort(key=_orden_carga(entorno))
+        if _conviene_compartir(grupo, entorno):
+            viajes.append(_construir_viaje(grupo, entorno))
+        else:                       # compartir no baja el costo: cada uno va por su cuenta
+            viajes.extend(_construir_viaje([carga], entorno) for carga in grupo)
+    viajes.sort(key=lambda v: (-v["km_ida"], -v["peso_kg"], str(v["paradas"][0]["id"])))
+    return {"viajes": viajes, "sin_asignar": sin_asignar}
+
+
+def _orden_carga(entorno: Entorno):
+    return lambda c: (-entorno.km_destino(c["localidad"]), -c["peso_kg"], str(c["id"]))
+
+
+def _suma_solos(grupo: list[dict]) -> float:
+    return sum(c["_solo"]["costo_bs"] for c in grupo)
+
+
+def _conviene_compartir(grupo: list[dict], entorno: Entorno) -> bool:
+    if len(grupo) < 2:
+        return True
+    junto = _costo_grupo(grupo, entorno)
+    return junto is not None and junto["costo_bs"] <= _suma_solos(grupo) + 1e-9
+
+
+def _costo_efectivo(grupo: list[dict], entorno: Entorno) -> float:
+    """Lo que cuesta atender a un grupo: juntos si conviene; si no, cada uno solo."""
+    if not grupo:
+        return 0.0
+    junto = _costo_grupo(grupo, entorno)
+    solos = _suma_solos(grupo)
+    return min(junto["costo_bs"], solos) if junto else solos
+
+
+def _agrupar(pendientes: list[dict], entorno: Entorno) -> list[list[dict]]:
+    """Paso 1, voraz: abre un viaje con la carga más lejana y lo llena con las que quepan."""
+    pendientes = list(pendientes)
+    grupos = []
     while pendientes:
-        # 1. Abre un viaje con la carga más lejana y lo llena con las que quepan.
         grupo, peso = [pendientes[0]], pendientes[0]["peso_kg"]
         for carga in pendientes[1:]:
             if peso + carga["peso_kg"] <= entorno.capacidad_maxima:
                 grupo.append(carga)
                 peso += carga["peso_kg"]
-
-        # 2. Acepta el grupo solo si compartir cuesta menos que ir cada uno por su
-        #    cuenta. Si no, saca la carga más cercana y vuelve a evaluar.
-        while len(grupo) > 1:
-            costo = _costo_grupo(grupo, entorno)
-            if costo["costo_bs"] <= sum(c["_solo"]["costo_bs"] for c in grupo) + 1e-9:
-                break
+        # Si compartir cuesta más que ir solos, saca la carga más cercana y reevalúa.
+        while not _conviene_compartir(grupo, entorno):
             grupo.pop()
-
-        viajes.append(_construir_viaje(grupo, entorno))
+        grupos.append(grupo)
         ids = {c["id"] for c in grupo}
         pendientes = [c for c in pendientes if c["id"] not in ids]
+    return grupos
 
-    return {"viajes": viajes, "sin_asignar": sin_asignar}
+
+def _mejorar(grupos: list[list[dict]], entorno: Entorno) -> list[list[dict]]:
+    """Paso 2, búsqueda local: mueve una carga a otro viaje, o la intercambia con
+    otra, mientras eso baje el costo total. Termina porque cada cambio lo reduce."""
+    grupos = [list(g) for g in grupos]
+    while True:
+        mejor_ahorro, mejor_cambio = 1e-6, None
+        for i, origen in enumerate(grupos):
+            for carga in origen:
+                resto = [c for c in origen if c is not carga]
+                # Mover la carga a otro viaje o a uno nuevo (j == len(grupos)).
+                for j in range(len(grupos) + 1):
+                    if j == i:
+                        continue
+                    destino = grupos[j] if j < len(grupos) else []
+                    ahorro = (_costo_efectivo(origen, entorno) + _costo_efectivo(destino, entorno)
+                              - _costo_efectivo(resto, entorno) - _costo_efectivo(destino + [carga], entorno))
+                    if ahorro > mejor_ahorro:
+                        mejor_ahorro, mejor_cambio = ahorro, ("mover", i, j, carga, None)
+                # Intercambiarla con una carga de otro viaje.
+                for j in range(i + 1, len(grupos)):
+                    for otra in grupos[j]:
+                        nuevo_i = resto + [otra]
+                        nuevo_j = [c for c in grupos[j] if c is not otra] + [carga]
+                        ahorro = (_costo_efectivo(origen, entorno) + _costo_efectivo(grupos[j], entorno)
+                                  - _costo_efectivo(nuevo_i, entorno) - _costo_efectivo(nuevo_j, entorno))
+                        if ahorro > mejor_ahorro:
+                            mejor_ahorro, mejor_cambio = ahorro, ("cambiar", i, j, carga, otra)
+        if mejor_cambio is None:
+            return [g for g in grupos if g]
+        tipo, i, j, carga, otra = mejor_cambio
+        grupos[i] = [c for c in grupos[i] if c is not carga]
+        if tipo == "mover":
+            if j == len(grupos):
+                grupos.append([])
+            grupos[j].append(carga)
+        else:
+            grupos[j] = [c for c in grupos[j] if c is not otra] + [carga]
+            grupos[i].append(otra)
 
 
 def _construir_viaje(grupo: list[dict], entorno: Entorno) -> dict:

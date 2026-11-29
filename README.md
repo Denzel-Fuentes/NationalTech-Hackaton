@@ -87,8 +87,9 @@ El corredor es prácticamente una sola carretera, así que el orden de recojo es
 2. Abre un viaje con la más lejana y lo llena con las que quepan.
 3. Elige el camión más chico donde quepa el grupo.
 4. Acepta el viaje solo si cuesta menos que la suma de ir cada uno por su cuenta. Si no, saca la carga más cercana y vuelve a evaluar.
+5. Mejora el resultado con una búsqueda local: mueve una carga a otro viaje, o la intercambia con otra, mientras eso baje el costo total.
 
-Es una heurística. Comparada contra fuerza bruta en 200 escenarios aleatorios de 8 cargas, coincide con el óptimo en 98 y queda en promedio 1,8 % por encima (percentil 90: 6,9 %; peor caso: 26,7 %). Detalle en `evaluacion/resultados/optimizador.json`.
+Es una heurística. Comparada contra fuerza bruta en 200 escenarios aleatorios de 8 cargas, coincide con el óptimo en 151 y queda en promedio 0,75 % por encima (percentil 90: 1,7 %; peor caso: 15,2 %). Solo con el paso voraz, sin la búsqueda local, coincidía en 98 y el promedio era 1,8 %. Detalle en `evaluacion/resultados/optimizador.json`.
 
 ### Costo y reparto
 
