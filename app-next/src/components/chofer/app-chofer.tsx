@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   obtenerCatalogos,
   obtenerChoferes,
@@ -46,7 +45,6 @@ interface ViajeCargado {
 export function AppChofer() {
   const [base, setBase] = useState<Base | null>(null);
   const [errorBase, setErrorBase] = useState<string | null>(null);
-  const [choferId, setChoferId] = useState<string | null>(null);
   const [fecha, setFecha] = useState<string | null>(null);
   const [cargado, setCargado] = useState<ViajeCargado | null>(null);
   const [errorViaje, setErrorViaje] = useState<string | null>(null);
@@ -73,7 +71,8 @@ export function AppChofer() {
     };
   }, [version]);
 
-  const choferActual = choferId ?? base?.choferes[0]?.id ?? null;
+  // La demostración usa un solo chofer: el primero del catálogo.
+  const choferActual = base?.choferes[0]?.id ?? null;
   const fechaActual = fecha ?? base?.catalogos.manana ?? null;
   const clave = choferActual && fechaActual ? `${choferActual}|${fechaActual}` : null;
 
@@ -153,9 +152,6 @@ export function AppChofer() {
             mayorista.
           </p>
           <div className="flex flex-wrap gap-1.5">
-            <Badge variant="outline" className="border-amber-500 bg-amber-50 text-amber-800">
-              Datos simulados
-            </Badge>
             <Badge variant="secondary">
               Mensajes: {base.salud.extractor === "ia" ? "modelo de lenguaje" : "reglas"}
             </Badge>
@@ -172,25 +168,6 @@ export function AppChofer() {
       </header>
 
       <section className="grid gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:grid-cols-2">
-        <div className="grid gap-1.5">
-          <Label htmlFor="chofer">Soy</Label>
-          <Select
-            value={choferActual}
-            onValueChange={(valor) => valor && setChoferId(String(valor))}
-            items={base.choferes.map((c) => ({ value: c.id, label: `${c.alias} · ${c.camion.alias}` }))}
-          >
-            <SelectTrigger id="chofer" className="w-full">
-              <SelectValue placeholder="Elige tu alias" />
-            </SelectTrigger>
-            <SelectContent>
-              {base.choferes.map((c) => (
-                <SelectItem key={c.id} value={c.id}>
-                  {c.alias} · {c.camion.alias} ({numero(c.camion.capacidadKg)} kg)
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
         <div className="grid gap-1.5">
           <Label htmlFor="fecha">Día del viaje</Label>
           <Input

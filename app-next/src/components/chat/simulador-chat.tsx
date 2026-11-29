@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -108,9 +107,6 @@ export function SimuladorChat() {
         <div className="space-y-1">
           <h1 className="font-heading text-2xl font-bold tracking-tight">Chat del productor</h1>
           <p className="text-xs text-muted-foreground">Canal simulado: reemplaza a WhatsApp en la demostración.</p>
-          <Badge variant="outline" className="border-amber-500 bg-amber-50 text-amber-800">
-            Datos simulados
-          </Badge>
         </div>
         <Link href="/" className={buttonVariants({ variant: "outline" })}>
           App del chofer
