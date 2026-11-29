@@ -166,7 +166,9 @@ El ahorro se calcula como la suma de los viajes individuales menos la suma de lo
 
 ## 9. Costo de operación
 
-`costo mensual = productores × llamadas al modelo por productor × (tokens de entrada × precio de entrada + tokens de salida × precio de salida) + infraestructura`
+`costo mensual = productores × llamadas al modelo por productor × (tokens de entrada × precio de entrada + tokens de salida × precio de salida) + mensajería + infraestructura`
+
+La mensajería es el costo de las conversaciones de WhatsApp Business cuando ese sea el canal. Con el chat web de la demo es cero.
 
 Los tokens reales se miden al correr los 30 casos. El modelo se elige con esa tabla: el más barato que mantenga los aciertos.
 

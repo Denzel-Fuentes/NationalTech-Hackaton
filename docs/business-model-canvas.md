@@ -18,7 +18,7 @@ cruceños a decidir qué cargas van juntas en qué camión y cuánto paga cada u
 | Recursos clave | Extractor IA y reglas, optimizador, módulo de costos, datos de distancias reales |
 | Actividades clave | Entender mensajes, armar viajes, repartir costo, avisar, mantener catálogos |
 | Socios clave | Asociaciones de productores, transportistas, mercado mayorista, proveedores de mensajería y de modelo |
-| Costos | Tokens y voz por mensaje, mensajería, servidor, mantenimiento |
+| Costos | Tokens por mensaje, mensajería, servidor, mantenimiento |
 
 ## 1. Segmentos de clientes
 
@@ -32,20 +32,24 @@ cruceños a decidir qué cargas van juntas en qué camión y cuánto paga cada u
 ## 2. Propuesta de valor
 
 - **Para el productor:** paga solo su parte de un viaje compartido y nunca más que yendo
-  solo. Sabe su monto y su hora de recojo antes de salir. Sigue mandando texto o audio por
-  WhatsApp, sin instalar nada.
+  solo. Sabe su monto y su hora de recojo antes de salir. Sigue mandando mensajes de texto
+  por WhatsApp, sin instalar nada.
 - **Para el coordinador:** pasa de mensajes sueltos a un plan de viajes con costo y reparto
   calculados, que él revisa y aprueba.
-- **Para el transportista:** más carga por viaje.
+- **Para el transportista:** el camión sale lleno y con el flete acordado antes de salir.
+  A cambio, el grupo necesita menos viajes en total: su disposición está por validar.
 - **Por qué ahora:** el diésel pasó de Bs 9,80 a Bs 20,57 en 66 días (+110 %, dato de los
   organizadores). El combustible de un viaje a media carga cuesta hoy más del doble que
   antes del 19/09/2026.
 - **Diferencial:** reparto por fórmula fija y auditable (proporcional a lo que cada uno
-  pagaría yendo solo) y lectura de mensajes desordenados, con unidades locales y audio.
+  pagaría yendo solo) y lectura de mensajes desordenados, con errores de tipeo y unidades locales.
 
 ## 3. Canales
 
-- **WhatsApp**, en el grupo que ya existe. En la demo, un chat web cumple ese papel.
+- **WhatsApp:** cada productor le escribe al número del asistente en un chat individual.
+  Que el asistente lea directamente el grupo depende de lo que permita la API *(por
+  verificar)*. El prototipo incluye además un chat web con el mismo flujo, que sirve de
+  respaldo.
 - **Panel web del coordinador**, usable desde el celular.
 - **Llegada:** asociaciones de productores y dirigentes; recomendación dentro del grupo.
 
@@ -62,6 +66,15 @@ cruceños a decidir qué cargas van juntas en qué camión y cuánto paga cada u
 - **Modelo propuesto: comisión sobre el ahorro.** Un porcentaje del ahorro de cada viaje
   compartido (por ejemplo 10 %, *supuesto*). Si no hay ahorro, no se cobra: el ingreso
   depende del valor que se entrega.
+- **Condición de la comisión:** el ahorro se mide contra una línea base, y hoy esa línea
+  base ("cada uno manda por su cuenta") es un supuesto. Antes de cobrar hay que medir con
+  el grupo cómo se envía hoy y acordar esa referencia; si ya comparten a media carga, el
+  ahorro real es menor.
+- **Ejemplo con el escenario simulado de la demo:** el viaje ahorra Bs 5.964,80; una
+  comisión del 10 % serían Bs 596,48 y el ahorro del grupo bajaría de 69 % a 62 %. Nadie
+  pagaría más que yendo solo.
+- **Cobro:** el prototipo no maneja pagos. La comisión se cobraría fuera del sistema, por
+  medio de la asociación.
 - **Alternativa:** suscripción mensual por asociación o grupo.
 - **Arranque:** financiamiento del piloto por programas de desarrollo productivo
   (gobernación, municipios o cooperación) *(supuesto)*.
@@ -86,20 +99,21 @@ cruceños a decidir qué cargas van juntas en qué camión y cuánto paga cada u
 
 - **Asociaciones de productores de los valles** *(por identificar)*: usuarios y piloto.
 - **Transportistas locales:** la flota.
-- **Mercado mayorista de destino** *(por definir)*.
-- **Proveedor de WhatsApp Business** y **proveedor de modelo de lenguaje y de voz**
-  *(por decidir)*.
+- **Mercado mayorista de destino:** Nuevo Mercado Mayorista Abasto Sur, en el 8vo anillo de
+  Santa Cruz de la Sierra.
+- **Proveedor de modelo de lenguaje:** decidido; se documenta en el README.
+- **Proveedor de WhatsApp Business** *(por decidir)*.
 - **OpenStreetMap** y un motor de rutas: distancias.
 - **Gobernación, municipios o cooperación:** financiamiento del piloto *(supuesto)*.
 
 ## 9. Estructura de costos
 
-- **Variables por mensaje:** tokens del modelo, transcripción de audio, conversaciones de
-  WhatsApp Business. Se miden al correr los 30 casos de prueba.
+- **Variables por mensaje:** tokens del modelo y conversaciones de WhatsApp Business. Los
+  tokens se miden al correr los 30 casos de prueba.
 - **Fijos:** servidor pequeño, dominio, mantenimiento del software y de los catálogos.
 - **Incorporación:** tiempo de acompañamiento por grupo nuevo.
 - **Fórmula:** `costo mensual = productores × llamadas al modelo por productor ×
-  (tokens de entrada × precio de entrada + tokens de salida × precio de salida) + voz +
+  (tokens de entrada × precio de entrada + tokens de salida × precio de salida) +
   mensajería + infraestructura`.
 - **Diseño de bajo costo:** el optimizador, los costos y los avisos no usan IA (costo cero
   por uso), y el extractor por reglas sirve de respaldo gratuito.
@@ -112,6 +126,9 @@ cruceños a decidir qué cargas van juntas en qué camión y cuánto paga cada u
 | El coordinador está dispuesto a aprobar planes en un panel | Piloto |
 | Porcentaje de comisión aceptable | Entrevistas en el piloto |
 | Ocupación de los camiones antes de compartir ("media carga") | Registro de viajes del piloto |
+| Línea base sobre la que se mide el ahorro y se cobra la comisión | Registro de cómo se envía hoy, acordado con el grupo |
+| Los transportistas aceptan menos viajes, pero llenos | Conversación con transportistas del corredor |
+| El asistente puede operar en el canal de WhatsApp que usa el grupo | Prueba con la API de WhatsApp Business |
 | Existen programas que financien el piloto | Consulta a gobernación o municipios |
 
 ## Fuentes

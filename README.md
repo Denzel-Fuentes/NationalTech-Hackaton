@@ -138,7 +138,9 @@ Todos los parámetros se cambian en `datos/parametros.json` sin tocar el código
 
 ## Costo de operación
 
-`costo mensual = productores × mensajes al mes × (tokens de entrada × precio de entrada + tokens de salida × precio de salida) + servidor`
+`costo mensual = productores × mensajes al mes × (tokens de entrada × precio de entrada + tokens de salida × precio de salida) + mensajería + servidor`
+
+La mensajería es el costo de las conversaciones de WhatsApp Business cuando ese sea el canal. Con el chat web de la demo es cero.
 
 Los tokens por mensaje se miden al correr la evaluación y quedan en `evaluacion/resultados/extraccion.md`, junto con el costo por mensaje. El optimizador, los costos y las pantallas no usan el modelo, así que no tienen costo por uso. La aplicación corre en un solo proceso con SQLite: alcanza un servidor pequeño.
 
