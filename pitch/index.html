@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carguita · Pitch</title>
+<style>
+  :root {
+    --fondo: #ffffff;
+    --texto: #1f2123;
+    --suave: #868b90;
+    --linea: #ebebe8;
+    --acento: #2f7a3e;
+    --acento-suave: #e8f2ea;
+    --calido: #e2742f;
+    --calido-suave: #fcefe5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #111; overflow: hidden; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif; color: var(--texto); }
+
+  #escenario { width: 1920px; height: 1080px; position: absolute; left: 50%; top: 50%; background: var(--fondo); transform-origin: center center; }
+  .diapo { position: absolute; inset: 0; padding: 190px 170px 130px; display: flex; flex-direction: column; justify-content: center; opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+  .diapo.activa { opacity: 1; pointer-events: auto; }
+
+  /* Jerarquía tipográfica: rótulo pequeño · titular enorme · apoyo ligero */
+  .rotulo { position: absolute; left: 170px; top: 92px; font-size: 24px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--acento); }
+  .titular { font-size: 92px; font-weight: 800; letter-spacing: -.04em; line-height: 1.02; }
+  .titular .ligero { font-weight: 300; color: var(--suave); }
+  .apoyo { font-size: 34px; font-weight: 300; color: var(--suave); line-height: 1.35; margin-top: 26px; }
+  .fuente { position: absolute; left: 170px; right: 170px; bottom: 56px; font-size: 19px; color: var(--suave); display: flex; justify-content: space-between; gap: 40px; }
+  .simulado { font-size: 16px; text-transform: uppercase; letter-spacing: .14em; border: 1.5px solid var(--suave); border-radius: 999px; padding: 3px 14px; white-space: nowrap; }
+  .acento { color: var(--acento); }
+  .calido { color: var(--calido); }
+
+  /* Logo: "c" abierta con la carga entrando + palabra con el punto de la i en naranja */
+  .marca { display: flex; align-items: center; gap: 34px; }
+  .marca svg { width: 150px; height: 150px; overflow: visible; }
+  .palabra { font-size: 150px; font-weight: 800; letter-spacing: -.055em; line-height: 1; color: var(--texto); }
+  .palabra .i { position: relative; display: inline-block; }
+  .palabra .i::before { content: ""; position: absolute; left: 50%; top: .02em; width: .2em; height: .2em; border-radius: 50%; background: var(--calido); transform: translateX(-50%); }
+  .marca.chica svg { width: 90px; height: 90px; }
+  .marca.chica .palabra { font-size: 88px; }
+
+  /* Portada y cierre */
+  .centro { align-items: center; text-align: center; }
+  .lema { font-size: 46px; font-weight: 300; color: var(--suave); margin-top: 46px; }
+  .lema b { font-weight: 700; color: var(--acento); }
+
+  /* Tres columnas: cifra o palabra grande + pie corto */
+  .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 80px; margin-top: 90px; }
+  .tres .grande { font-size: 120px; font-weight: 800; letter-spacing: -.05em; line-height: 1; white-space: nowrap; }
+  .tres .medio { font-size: 64px; font-weight: 800; letter-spacing: -.035em; line-height: 1.05; }
+  .tres .pie { font-size: 30px; font-weight: 300; color: var(--suave); margin-top: 18px; line-height: 1.3; }
+  .tres .quien { font-size: 22px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--suave); margin-bottom: 18px; }
+
+  /* Validación */
+  .cuatro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 50px; margin-top: 90px; }
+  .cuatro .n { font-size: 104px; font-weight: 800; letter-spacing: -.05em; line-height: 1; white-space: nowrap; color: var(--calido); }
+  .cuatro .t { font-size: 28px; font-weight: 300; color: var(--suave); margin-top: 18px; line-height: 1.3; }
+
+  /* Mercado */
+  .mercado { display: grid; grid-template-columns: 560px 1fr; gap: 120px; align-items: center; margin-top: 40px; }
+  .circulos { position: relative; width: 560px; height: 560px; }
+  .circulos div { position: absolute; border-radius: 50%; left: 50%; bottom: 0; transform: translateX(-50%); }
+  .c1 { width: 560px; height: 560px; background: #f1f6f2; }
+  .c2 { width: 370px; height: 370px; background: #cfe3d3; }
+  .c3 { width: 190px; height: 190px; background: var(--acento); }
+  .leyenda { list-style: none; }
+  .leyenda li { padding: 22px 0; display: flex; align-items: baseline; gap: 22px; }
+  .leyenda .punto { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; transform: translateY(-4px); }
+  .leyenda b { font-size: 60px; font-weight: 800; letter-spacing: -.035em; }
+  .leyenda span.t { font-size: 30px; font-weight: 300; color: var(--suave); margin-left: 6px; }
+
+  /* Producto */
+  .producto { display: grid; grid-template-columns: 330px 1fr; gap: 90px; align-items: center; margin-top: 30px; }
+  .marco-tit { font-size: 26px; color: var(--suave); text-align: center; margin-top: 20px; font-weight: 300; }
+  .marco-tit b { color: var(--texto); font-weight: 700; }
+  .telefono { width: 330px; height: 600px; border-radius: 46px; background: #1b1b1b; padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.16); }
+  .telefono .pantalla { width: 100%; height: 100%; border-radius: 34px; overflow: hidden; }
+  .navegador { border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 24px 60px rgba(0,0,0,.12); border: 1px solid var(--linea); }
+  .navegador .barra { height: 42px; background: #f0f0ed; display: flex; align-items: center; gap: 10px; padding: 0 18px; }
+  .navegador .barra i { width: 13px; height: 13px; border-radius: 50%; background: #d4d3cd; display: block; }
+  .navegador .pantalla { height: 556px; }
+  .pantalla { position: relative; background: #fff; }
+  .pantalla img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .hueco { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 24px; border: 3px dashed var(--linea); border-radius: inherit; background: repeating-linear-gradient(45deg, #fbfbf9, #fbfbf9 16px, #f3f3f0 16px, #f3f3f0 32px); color: var(--suave); font-size: 22px; }
+  .hueco code { font-size: 20px; color: var(--texto); background: #fff; padding: 4px 10px; border-radius: 8px; word-break: break-all; }
+  .pantalla.sin-imagen img { display: none; }
+  .pantalla.sin-imagen .hueco { display: flex; }
+
+  /* IA */
+  table { width: 100%; border-collapse: collapse; margin-top: 50px; }
+  th, td { text-align: left; padding: 16px 24px; border-bottom: 1.5px solid var(--linea); font-size: 32px; font-weight: 300; }
+  th { font-size: 21px; text-transform: uppercase; letter-spacing: .14em; color: var(--suave); font-weight: 700; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.num { font-weight: 600; }
+  td.ia { color: var(--acento); font-weight: 800; font-size: 40px; }
+  .reparto { display: flex; gap: 60px; margin-top: 40px; font-size: 28px; font-weight: 300; color: var(--suave); }
+  .reparto b { font-weight: 800; color: var(--texto); }
+  .reparto b.acento { color: var(--acento); }
+
+  /* Modelo de negocio */
+  .formula { display: flex; align-items: flex-start; justify-content: center; gap: 50px; margin-top: 60px; }
+  .formula .bloque { text-align: center; }
+  .formula .n { font-size: 130px; font-weight: 800; letter-spacing: -.05em; line-height: 1; }
+  .formula .t { font-size: 28px; font-weight: 300; color: var(--suave); margin-top: 18px; }
+  .formula .op { font-size: 90px; color: #cfcfcb; font-weight: 200; line-height: 1.3; }
+  .formula .resultado .n { color: var(--acento); font-size: 170px; }
+
+  /* Competencia */
+  .competencia { display: grid; grid-template-columns: 760px 1fr; gap: 120px; align-items: center; margin-top: 30px; }
+  .matriz { position: relative; width: 760px; height: 600px; }
+  .matriz .eje-x, .matriz .eje-y { position: absolute; background: #cfcfcb; }
+  .matriz .eje-x { left: 0; right: 0; top: 50%; height: 2px; }
+  .matriz .eje-y { top: 0; bottom: 0; left: 50%; width: 2px; }
+  .matriz .rot { position: absolute; font-size: 20px; font-weight: 700; color: var(--suave); text-transform: uppercase; letter-spacing: .14em; background: #fff; padding: 4px 10px; }
+  .matriz .item { position: absolute; transform: translate(-50%, -50%); font-size: 26px; font-weight: 300; text-align: center; line-height: 1.2; color: var(--suave); }
+  .matriz .item::before { content: ""; display: block; width: 20px; height: 20px; border-radius: 50%; background: #d6d7d4; margin: 0 auto 10px; }
+  .matriz .item.nos { color: var(--acento); font-weight: 800; font-size: 40px; letter-spacing: -.02em; }
+  .matriz .item.nos::before { width: 44px; height: 44px; background: var(--acento); }
+  .ventajas { list-style: none; }
+  .ventajas li { font-size: 54px; font-weight: 800; letter-spacing: -.03em; padding: 18px 0; line-height: 1.1; }
+  .ventajas li span { display: block; font-size: 26px; font-weight: 300; color: var(--suave); letter-spacing: 0; margin-top: 6px; }
+
+  /* Impacto */
+  .impacto { display: grid; grid-template-columns: 1fr 1fr; gap: 120px; margin-top: 40px; }
+  .impacto .quien { font-size: 22px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--suave); }
+  .impacto .n { font-size: 220px; font-weight: 800; letter-spacing: -.06em; line-height: 1; margin-top: 10px; white-space: nowrap; }
+  .impacto .t { font-size: 32px; font-weight: 300; color: var(--suave); margin-top: 16px; line-height: 1.3; }
+  .supuestos { margin-top: 60px; font-size: 23px; font-weight: 300; color: var(--suave); line-height: 1.5; }
+  .supuestos b { color: var(--texto); font-weight: 700; }
+
+  /* Cierre */
+  .persona { display: flex; align-items: center; gap: 24px; margin-top: 80px; text-align: left; }
+  .avatar { width: 84px; height: 84px; border-radius: 50%; background: var(--acento-suave); display: grid; place-items: center; font-size: 32px; font-weight: 800; color: var(--acento); }
+  .persona b { display: block; font-size: 32px; font-weight: 700; }
+  .persona span { font-size: 24px; font-weight: 300; color: var(--suave); }
+
+  /* Controles */
+  #progreso { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--acento); transition: width .4s ease; }
+  #contador { position: absolute; right: 170px; top: 94px; font-size: 21px; color: var(--suave); font-variant-numeric: tabular-nums; }
+  #reloj { position: absolute; right: 290px; top: 84px; font-size: 22px; font-variant-numeric: tabular-nums; background: #fff; border: 1.5px solid var(--linea); border-radius: 12px; padding: 6px 14px; display: none; }
+  #reloj.visible { display: block; }
+  #reloj.pasado { color: #b3402f; border-color: #b3402f; }
+  #notas { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: rgba(17,17,17,.94); color: #f2f2ee; font-size: 20px; line-height: 1.5; padding: 18px 28px; display: none; z-index: 10; }
+  #notas.visible { display: block; }
+  #notas small { color: #9a9e9f; display: block; margin-bottom: 6px; }
+  .nota { display: none; }
+</style>
+</head>
+<body>
+
+<!-- Logo: una "c" abierta como curva de ruta, con la carga (punto naranja) subiendo -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="logo" viewBox="0 0 120 120">
+      <path d="M86.9 33.1 A38 38 0 1 0 86.9 86.9" fill="none" stroke="#2f7a3e" stroke-width="20" stroke-linecap="round"/>
+      <circle cx="98" cy="60" r="14" fill="#e2742f"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="escenario">
+
+  <!-- 1. Portada · 8 s -->
+  <section class="diapo centro" data-segundos="8">
+    <div class="marca"><svg viewBox="0 0 120 120"><use href="#logo"/></svg><span class="palabra">cargu<span class="i">ı</span>ta</span></div>
+    <div class="lema">Ninguna carga es <b>muy chica</b> para viajar.</div>
+    <div class="nota">"Esto es Carguita: junta la carga pequeña de los productores de los valles en los camiones que ya van al mercado."</div>
+  </section>
+
+  <!-- 2. Problema · 18 s -->
+  <section class="diapo" data-segundos="18">
+    <div class="rotulo">Problema</div>
+    <div class="titular">Camiones a medias.<br><span class="ligero">Fletes completos.</span></div>
+    <div class="tres">
+      <div><div class="grande calido">+110 %</div><div class="pie">diésel en 66 días</div></div>
+      <div><div class="grande calido">½</div><div class="pie">carga con la que salen los camiones</div></div>
+      <div><div class="grande calido">¿?</div><div class="pie">el productor no sabe quién pasa ni cuánto paga</div></div>
+    </div>
+    <div class="fuente"><span>Fuente: documento de retos, Hackathon Regional 2026 (diésel Bs 9,80 → Bs 20,57).</span></div>
+    <div class="nota">El diésel subió 110 % en 66 días. El chofer recorre el corredor con espacio vacío; el productor de Mairana con 40 cajas paga un flete entero. Nadie sabe quién tiene carga ni quién tiene espacio.</div>
+  </section>
+
+  <!-- 3. Solución · 18 s -->
+  <section class="diapo" data-segundos="18">
+    <div class="rotulo">Solución</div>
+    <div class="titular">Choferes que salen <span class="acento">llenos</span>,<br><span class="ligero">con cargas pedidas por WhatsApp.</span></div>
+    <div class="tres">
+      <div><div class="quien">Productor</div><div class="medio">Escribe por <span class="acento">WhatsApp</span></div></div>
+      <div><div class="quien">Chofer</div><div class="medio">Llena su <span class="acento">camión</span></div></div>
+      <div><div class="quien">Ambos</div><div class="medio">Pagan solo su <span class="acento">espacio</span></div></div>
+    </div>
+    <div class="fuente"><span>One-liner: ayudamos a los choferes de los valles a decidir qué cargas pequeñas recoger para salir llenos; lo comprobamos con 30 mensajes de prueba y el flete contra ir solo.</span></div>
+    <div class="nota">One-liner en voz alta: "Ayudamos a los choferes de los valles a decidir qué cargas pequeñas recoger para salir llenos, y lo comprobamos con 30 mensajes de prueba y el flete de cada carga contra mandarla sola."</div>
+  </section>
+
+  <!-- 4. Validación · 14 s -->
+  <section class="diapo" data-segundos="14">
+    <div class="rotulo">Validación</div>
+    <div class="titular">El problema <span class="ligero">ya tiene cifras.</span></div>
+    <div class="cuatro">
+      <div><div class="n">50–60</div><div class="t">camiones varados en un día (18/11/2025)</div></div>
+      <div><div class="n">+23 %</div><div class="t">sobrecosto del transporte</div></div>
+      <div><div class="n">+45 %</div><div class="t">alza en fletes del agro</div></div>
+      <div><div class="n">121<span style="font-weight:300;color:#d9a27e">/139</span></div><div class="t">desempeño logístico</div></div>
+    </div>
+    <div class="fuente"><span>Citadas en el documento de retos: Harvard Growth Lab (2026), Anapo, Banco Mundial (LPI 2023).</span></div>
+    <div class="nota">No inventamos el problema: lo citan los organizadores. Y las cifras de fletes son anteriores al último aumento del diésel.</div>
+  </section>
+
+  <!-- 5. Mercado · 10 s -->
+  <section class="diapo" data-segundos="10">
+    <div class="rotulo">Mercado</div>
+    <div class="mercado">
+      <div class="circulos"><div class="c1"></div><div class="c2"></div><div class="c3"></div></div>
+      <ul class="leyenda">
+        <li><span class="punto" style="background:#f1f6f2;border:2px solid #cfe3d3"></span><div><b>Agro cruceño</b></div></li>
+        <li><span class="punto" style="background:#cfe3d3"></span><div><b>50–60</b><span class="t">camiones/día de hortalizas</span></div></li>
+        <li><span class="punto" style="background:var(--acento)"></span><div><b class="acento">6 pueblos</b><span class="t">piloto Comarapa–Samaipata</span></div></li>
+      </ul>
+    </div>
+    <div class="fuente"><span>Fuentes: documento de retos; distancias de OpenStreetMap (113 a 233 km al mercado).</span></div>
+    <div class="nota">Empezamos por un corredor: una carretera, seis pueblos, un destino (Nuevo Mercado Mayorista Abasto Sur). Si funciona, se replica a otros corredores.</div>
+  </section>
+
+  <!-- 6. Producto · 30 s -->
+  <section class="diapo" data-segundos="30">
+    <div class="rotulo">Producto</div>
+    <div class="producto">
+      <div>
+        <div class="telefono"><div class="pantalla" data-captura="capturas/whatsapp.png" data-descripcion="WhatsApp: mensaje → ficha → sí"></div></div>
+        <div class="marco-tit"><b>Productor</b> · WhatsApp</div>
+      </div>
+      <div>
+        <div class="navegador"><div class="barra"><i></i><i></i><i></i></div>
+          <div class="pantalla" data-captura="capturas/chofer.png" data-descripcion="App del chofer: cargas en ruta y espacio libre"></div></div>
+        <div class="marco-tit"><b>Chofer</b> · app web</div>
+      </div>
+    </div>
+    <div class="fuente"><span></span><span class="simulado">Datos simulados</span></div>
+    <div class="nota">Izquierda: "para mañana tengo 40 cajas de tomate en Mairana" → ficha en kilos → confirma con sí. Derecha: el chofer con 3.000 kg libres ve tres cargas que lo llenan exacto, acepta, y cada productor recibe hora y flete por WhatsApp.</div>
+  </section>
+
+  <!-- 7. IA medida · 28 s -->
+  <section class="diapo" data-segundos="28">
+    <div class="rotulo">IA medida</div>
+    <div class="titular">Mismos 20 mensajes. <span class="ligero">Dos extractores.</span></div>
+    <table>
+      <thead><tr><th>Métrica</th><th class="num">Reglas</th><th class="num" id="col-ia">IA</th></tr></thead>
+      <tbody id="tabla-ia"></tbody>
+    </table>
+    <div class="reparto"><span><b class="acento">IA</b> entiende el texto</span><span><b>Código</b> calcula kilos, cargas y flete</span><span><b>Persona</b> acepta y confirma</span></div>
+    <div class="fuente"><span>app-next/evaluacion/resultados/extraccion.md · casos sintéticos, sin significancia estadística.</span><span class="simulado">Datos simulados</span></div>
+    <div class="nota">La IA solo interpreta texto. Kilos, flete y sugerencias los calcula el código, nunca el modelo. Si el modelo no entiende un campo, queda vacío y se pregunta: medimos cuántas veces inventa datos.</div>
+  </section>
+
+  <!-- 8. Modelo de negocio · 14 s -->
+  <section class="diapo" data-segundos="14">
+    <div class="rotulo">Modelo de negocio</div>
+    <div class="titular">El chofer paga <span class="ligero">solo si gana carga.</span></div>
+    <div class="formula">
+      <div class="bloque"><div class="n">Bs 799</div><div class="t">fletes ganados</div></div>
+      <div class="op">×</div>
+      <div class="bloque"><div class="n">5 %</div><div class="t">comisión (supuesto)</div></div>
+      <div class="op">=</div>
+      <div class="bloque resultado"><div class="n">Bs 40</div><div class="t">por viaje lleno</div></div>
+    </div>
+    <div class="fuente"><span>Fletes del escenario de la demo (README). El productor no paga.</span><span class="simulado">Datos simulados</span></div>
+    <div class="nota">Cobramos al lado que gana el espacio vacío; el productor no paga. Costo de operación: tokens por mensaje + mensajería + hosting; sugerencias y flete no usan IA.</div>
+  </section>
+
+  <!-- 9. Competencia · 14 s -->
+  <section class="diapo" data-segundos="14">
+    <div class="rotulo">Competencia</div>
+    <div class="competencia">
+      <div class="matriz">
+        <div class="eje-x"></div><div class="eje-y"></div>
+        <span class="rot" style="left:50%;top:-6px;transform:translateX(-50%)">Barato</span>
+        <span class="rot" style="left:50%;bottom:-6px;transform:translateX(-50%)">Caro</span>
+        <span class="rot" style="left:-6px;top:50%;transform:translateY(-50%)">Informal</span>
+        <span class="rot" style="right:-6px;top:50%;transform:translateY(-50%)">Digital</span>
+        <div class="item" style="left:22%;top:30%">Grupos de<br>WhatsApp</div>
+        <div class="item" style="left:24%;top:72%">Camión<br>entero</div>
+        <div class="item" style="left:34%;top:89%">Intermediario</div>
+        <div class="item" style="left:76%;top:74%">Apps de carga<br>completa</div>
+        <div class="item nos" style="left:76%;top:25%">Carguita</div>
+      </div>
+      <ul class="ventajas">
+        <li>Sin app<span>el productor sigue en WhatsApp</span></li>
+        <li>Carga parcial<span>para quien no llena un camión</span></li>
+        <li>Flete auditable<span>fórmula fija, no el modelo</span></li>
+      </ul>
+    </div>
+    <div class="nota">Hoy se coordina por llamadas y grupos de WhatsApp sin estructura, o se contrata un camión entero. Las apps de carga apuntan a cargas completas y a usuarios que instalan aplicaciones.</div>
+  </section>
+
+  <!-- 10. Impacto · 18 s -->
+  <section class="diapo" data-segundos="18">
+    <div class="rotulo">Impacto</div>
+    <div class="impacto">
+      <div><div class="quien">Productor</div><div class="n acento">−72 %</div><div class="t">Bs 799 entre tres, no Bs 2.859</div></div>
+      <div><div class="quien">Chofer</div><div class="n">100 %</div><div class="t">camión lleno (antes 40 %)</div></div>
+    </div>
+    <p class="supuestos"><b>Supuestos:</b> escenario simulado (camión de 5 t, 3 t libres, tres cargas); solo diésel a Bs 20,57; distancias reales; línea base "cada uno por su cuenta". Si hoy ya comparten, el ahorro es menor. No validado en campo.</p>
+    <div class="fuente"><span>README, sección de impacto; verificado con pruebas automáticas.</span><span class="simulado">Datos simulados</span></div>
+    <div class="nota">Decir los supuestos en voz alta. El chofer recupera el 42 % del diésel del viaje. El ahorro está subestimado: no cuenta chofer, peajes ni desgaste. Se evitan tres viajes, unos 139 litros de diésel.</div>
+  </section>
+
+  <!-- 11. Cierre · 8 s -->
+  <section class="diapo centro" data-segundos="8">
+    <div class="marca chica"><svg viewBox="0 0 120 120"><use href="#logo"/></svg><span class="palabra">cargu<span class="i">ı</span>ta</span></div>
+    <div class="lema">Ninguna carga es <b>muy chica</b> para viajar.</div>
+    <div class="persona">
+      <div class="avatar">DF</div>
+      <div><b>Denzel Fuentes</b><span>Desarrollo, datos y producto</span></div>
+    </div>
+    <div class="nota">Cerrar y quedar listo para preguntas: arquitectura, comparación IA contra reglas, supuestos del ahorro.</div>
+  </section>
+
+  <div id="contador"></div>
+  <div id="reloj"></div>
+  <div id="progreso"></div>
+</div>
+<div id="notas"></div>
+
+<script>
+  // Cifras editables. Completar la columna de IA al correr la evaluación.
+  const DATOS = {
+    nombreIA: "IA",
+    filas: [
+      { metrica: "Mensaje entendido completo", reglas: "12/20", ia: "—" },
+      { metrica: "Producto",                   reglas: "15/20", ia: "—" },
+      { metrica: "Fecha de recojo",            reglas: "14/20", ia: "—" },
+      { metrica: "Datos inventados",           reglas: "2/28",  ia: "—" },
+      { metrica: "Costo por mensaje",          reglas: "USD 0", ia: "—" },
+    ],
+  };
+
+  document.getElementById("col-ia").textContent = DATOS.nombreIA;
+  document.getElementById("tabla-ia").innerHTML = DATOS.filas.map(f =>
+    `<tr><td>${f.metrica}</td><td class="num">${f.reglas}</td><td class="num ia">${f.ia}</td></tr>`
+  ).join("");
+
+  // Capturas: si el archivo no existe, se ve el hueco con el nombre esperado.
+  document.querySelectorAll(".pantalla[data-captura]").forEach(p => {
+    const ruta = p.dataset.captura;
+    p.innerHTML = `<img alt="${p.dataset.descripcion}" src="${ruta}">
+      <div class="hueco"><code>pitch/${ruta}</code><span>${p.dataset.descripcion}</span></div>`;
+    p.querySelector("img").addEventListener("error", () => p.classList.add("sin-imagen"));
+  });
+
+  // Escalado del escenario
+  const escenario = document.getElementById("escenario");
+  function ajustar() {
+    const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    escenario.style.transform = `translate(-50%, -50%) scale(${k})`;
+  }
+  addEventListener("resize", ajustar); ajustar();
+
+  // Navegación
+  const diapos = [...document.querySelectorAll(".diapo")];
+  const notas = document.getElementById("notas");
+  const reloj = document.getElementById("reloj");
+  let actual = Math.min(Math.max(parseInt(location.hash.slice(1)) - 1 || 0, 0), diapos.length - 1);
+  let inicioDiapo = Date.now(), inicioTotal = null;
+
+  function mostrar(i) {
+    actual = Math.min(Math.max(i, 0), diapos.length - 1);
+    diapos.forEach((d, j) => d.classList.toggle("activa", j === actual));
+    document.getElementById("contador").textContent = `${actual + 1} / ${diapos.length}`;
+    document.getElementById("progreso").style.width = `${(actual + 1) / diapos.length * 100}%`;
+    const nota = diapos[actual].querySelector(".nota");
+    notas.innerHTML = `<small>Diapo ${actual + 1} · objetivo ${diapos[actual].dataset.segundos} s</small>${nota ? nota.innerHTML : ""}`;
+    history.replaceState(null, "", `#${actual + 1}`);
+    inicioDiapo = Date.now();
+    if (inicioTotal === null && actual > 0) inicioTotal = Date.now();
+  }
+
+  const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  setInterval(() => {
+    const enDiapo = (Date.now() - inicioDiapo) / 1000;
+    const total = inicioTotal ? (Date.now() - inicioTotal) / 1000 : 0;
+    const objetivo = +diapos[actual].dataset.segundos;
+    reloj.textContent = `${mmss(enDiapo)} / ${objetivo}s · total ${mmss(total)} / 3:00`;
+    reloj.classList.toggle("pasado", enDiapo > objetivo || total > 180);
+  }, 250);
+
+  addEventListener("keydown", e => {
+    if (["ArrowRight", "ArrowDown", " ", "PageDown", "Enter"].includes(e.key)) { e.preventDefault(); mostrar(actual + 1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); mostrar(actual - 1); }
+    else if (e.key === "Home") mostrar(0);
+    else if (e.key === "End") mostrar(diapos.length - 1);
+    else if (e.key.toLowerCase() === "n") notas.classList.toggle("visible");
+    else if (e.key.toLowerCase() === "t") { reloj.classList.toggle("visible"); inicioTotal = Date.now(); inicioDiapo = Date.now(); }
+    else if (e.key.toLowerCase() === "f") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  escenario.addEventListener("click", e => mostrar(actual + (e.clientX > innerWidth / 2 ? 1 : -1)));
+
+  mostrar(actual);
+</script>
+</body>
+</html>
