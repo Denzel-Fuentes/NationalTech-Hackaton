@@ -6,19 +6,18 @@
 
 **Flujo de la demo**
 
-1. Un productor manda un mensaje de texto o audio: producto, cantidad, lugar y día.
+1. Un productor manda un mensaje de texto: producto, cantidad, lugar y día.
 2. El sistema lo convierte en una ficha de carga y marca lo que no entendió.
 3. El optimizador arma los viajes compartidos: qué cargas van en qué camión y en qué orden se recogen.
 4. El coordinador ve el mapa, el costo en Bs, cuánto paga cada productor y la comparación contra ir solo. Aprueba.
 5. Cada productor recibe su hora de recojo y su monto.
 
-**Fuera de alcance, declarado:** marketplace abierto, varias rutas, pagos, cierres de camino y división de una carga entre camiones.
+**Fuera de alcance, declarado:** mensajes de audio, marketplace abierto, varias rutas, pagos, cierres de camino y división de una carga entre camiones.
 
 ## 2. Qué usa IA y qué no
 
 | Módulo | ¿IA? | Razón |
 |---|---|---|
-| Voz a texto | Sí | No hay alternativa por reglas. |
 | Tipo de mensaje y extracción de la ficha | Sí, con línea base por reglas | Texto desordenado, errores de tipeo, unidades locales. |
 | Asistente que conversa | Sí, con línea base de formulario fijo | Decide qué dato falta y entiende respuestas libres. |
 | Validación y conversión a kilos | No | Determinista y auditable. |
@@ -37,7 +36,6 @@
 | Imprescindible | Campos no entendidos visibles y aprobación del coordinador | E (10) |
 | Imprescindible | Commits continuos, repositorio ordenado, README y documentos | A repositorio (10), C (10), F (10) |
 | Debería | Asistente que pregunta lo que falta, confirma y responde "¿cuánto me toca?" | B implementación (12) |
-| Debería | Audio a texto | B implementación (12) |
 | Debería | Ruta por carretera dibujada en el mapa | A demo, D pitch |
 | Debería | Soporte en inglés | Bonus (+5) |
 | Si sobra tiempo | WhatsApp real | A datos reales, F adopción |
@@ -55,7 +53,7 @@ datos/        localidades, matriz de distancias, geometría del corredor, produc
 scripts/      obtener_distancias.py, reiniciar_demo.py
 app/
   mensajes/     interfaz de canal, chat web, WhatsApp
-  extraccion/   interfaz, reglas (sin IA), modelo de lenguaje, transcripción, normalización
+  extraccion/   interfaz, reglas (sin IA), modelo de lenguaje, normalización
   optimizador/  agrupar, compatibilidad, horarios
   costos/       modelo de costo, reparto
   rutas/        lectura de la matriz guardada
@@ -118,14 +116,14 @@ Base de datos, estáticos, mapa y distancias son locales. La extracción cae en 
 | 2 | Optimizador, reparto y pruebas de sus propiedades | Extractor por reglas completo; API de cargas | Bandeja de fichas editable; mapa con el corredor | Flujo de punta a punta con texto y reglas |
 | 3 | API de planes y aprobación; horarios; comparación solo contra compartido | Extractor con IA; evaluación en un comando | Vista del plan; aprobar y aviso en el chat | Tabla IA contra reglas en el repositorio |
 | 4 | Casos límite; heurística contra fuerza bruta | Asistente que conversa | Borradores de supuestos, costos y uso responsable | Demo completa que se puede ensayar |
-| 5 | Ruta por carretera en el mapa | Audio; inglés | README; primer ensayo cronometrado | Ensayo hecho; WhatsApp solo si todo lo anterior está |
+| 5 | Ruta por carretera en el mapa | Inglés | README; primer ensayo cronometrado | Ensayo hecho; WhatsApp solo si todo lo anterior está |
 | 6 | Solo arreglos | Solo arreglos | Segundo ensayo; video de respaldo | Nada nuevo; último push |
 
 Cada bloque dura una hora y media. Con dos personas, las pantallas pasan al frente 1 y los documentos al frente 2. Con una, solo lo imprescindible.
 
 **Reglas de corte**
 
-- Fin del bloque 2 sin flujo de punta a punta: los tres frentes se detienen hasta lograrlo y se recorta el audio.
+- Fin del bloque 2 sin flujo de punta a punta: los tres frentes se detienen hasta lograrlo.
 - Fin del bloque 3 sin tabla IA contra reglas: no se empieza el asistente hasta tenerla.
 - Fin del bloque 4 sin asistente: queda la extracción con marcado de faltantes; se recortan WhatsApp y el modelo local.
 - Fin del bloque 5 sin WhatsApp completo: fuera; se presenta el chat web.
@@ -135,7 +133,7 @@ Cada bloque dura una hora y media. Con dos personas, las pantallas pasan al fren
 
 ## 6. Evidencia de la IA
 
-- **Casos:** `evaluacion/casos_prueba.json`, 30 mensajes sintéticos con su ficha esperada. Categorías: completo 5, unidad local 5, incompleto 5, ambiguo 4, tipeo o audio 4, inglés 2, no es oferta 5. Partición: 10 para desarrollo y 20 para prueba.
+- **Casos:** `evaluacion/casos_prueba.json`, 30 mensajes sintéticos con su ficha esperada. Categorías: completo 5, unidad local 5, incompleto 5, ambiguo 4, errores de tipeo 4, inglés 2, no es oferta 5. Partición: 10 para desarrollo y 20 para prueba.
 - **Línea base sin IA:** normalización, diccionarios de productos, unidades, lugares y días, y una expresión regular. Hecha en serio, no débil a propósito.
 - **Métricas:** aciertos por campo, ficha exacta por mensaje, tasa de invención (valor donde se esperaba vacío), falsos registros (mensajes que no eran oferta), latencia y costo por mensaje.
 - **Tabla:** filas con las métricas; columnas Reglas, IA y, si se llega, IA local. Se reportan conteos (por ejemplo 17 de 20) y se aclara que 30 casos sintéticos no dan significancia estadística.
@@ -148,7 +146,7 @@ Cada bloque dura una hora y media. Con dos personas, las pantallas pasan al fren
 | Punto | Qué se implementa | Dónde se ve |
 |---|---|---|
 | Datos | Casos sintéticos marcados; cada parámetro con su fuente | Archivos de `datos/`, README, etiqueta "datos simulados" en pantalla |
-| Privacidad | Alias por productor; sin teléfono ni nombre en lo que se envía al modelo; el audio se borra tras transcribir | Adaptador de mensajes, mensaje de bienvenida |
+| Privacidad | Alias por productor; sin teléfono ni nombre en lo que se envía al modelo | Adaptador de mensajes, mensaje de bienvenida |
 | Sesgos y alucinaciones | Campos vacíos permitidos, evidencia literal, catálogos cerrados, tasa de invención publicada, reparto por fórmula fija | Tabla de métricas |
 | Supervisión humana | El productor confirma su ficha; el coordinador aprueba y puede editar | Panel del coordinador |
 
@@ -168,7 +166,7 @@ El ahorro se calcula como la suma de los viajes individuales menos la suma de lo
 
 ## 9. Costo de operación
 
-`costo mensual = productores × llamadas al modelo por productor × (tokens de entrada × precio de entrada + tokens de salida × precio de salida) + voz + infraestructura`
+`costo mensual = productores × llamadas al modelo por productor × (tokens de entrada × precio de entrada + tokens de salida × precio de salida) + infraestructura`
 
 Los tokens reales se miden al correr los 30 casos. El modelo se elige con esa tabla: el más barato que mantenga los aciertos.
 
@@ -177,7 +175,7 @@ Los tokens reales se miden al correr los 30 casos. El modelo se elige con esa ta
 | Minuto | Qué se muestra |
 |---|---|
 | 0:00 a 0:40 | Problema: diésel +110 % en 66 días y viajes a media carga |
-| 0:40 a 1:40 | En vivo: un texto y un audio; aparece la ficha; un mensaje incompleto y el asistente pregunta |
+| 0:40 a 1:40 | En vivo: un mensaje de texto; aparece la ficha; un mensaje incompleto y el asistente pregunta |
 | 1:40 a 2:40 | "Armar viajes": mapa, orden, Bs, solo contra compartido; aprobar; llega el aviso |
 | 2:40 a 3:30 | Tabla IA contra reglas; qué es IA, qué no y por qué |
 | 3:30 a 4:30 | Supuestos de impacto, costo de operación, qué es real y qué simulado |
@@ -206,7 +204,6 @@ La duración del pitch es un supuesto; confirmar con la organización.
 4. **Impacto sin respaldo.** Toda cifra lleva fuente o la etiqueta "supuesto".
 5. **Solo una persona entiende el código.** En el bloque 5, cada integrante explica el módulo de otro.
 6. **Carpeta sincronizada en la nube.** La base de datos y el entorno virtual pueden bloquearse; ponerlos fuera de la carpeta o pausar la sincronización.
-7. **Micrófono en el navegador.** Solo funciona en `localhost` o con HTTPS; agregar un botón para subir un archivo de audio.
 
 ## 13. Decisiones tomadas
 
@@ -228,4 +225,4 @@ Orden estricto; cada paso termina en algo que funciona y en un commit.
 5. Extracción con el modelo de lenguaje y evaluación de los 30 casos.
 6. README: declaración, supuestos de impacto, costos, uso responsable y qué es simulado.
 
-**Fuera por tiempo:** WhatsApp real, audio, modelo local y el asistente conversacional completo. Del asistente queda lo mínimo: preguntar el dato que falta y confirmar antes de registrar.
+**Fuera por tiempo:** WhatsApp real, modelo local y el asistente conversacional completo. Del asistente queda lo mínimo: preguntar el dato que falta y confirmar antes de registrar.
