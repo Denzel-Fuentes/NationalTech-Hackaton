@@ -147,7 +147,7 @@ export function AppChofer() {
     <Contenedor>
       <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1.5">
-          <h1 className="text-xl font-bold tracking-tight sm:text-2xl"><span className="text-[#2E7D32]">carguita</span> · Bolsa de cargas de los valles</h1>
+          <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl"><span className="text-[#2E7D32]">carguita</span> · Bolsa de cargas de los valles</h1>
           <p className="text-sm text-muted-foreground">
             App del chofer: llena el espacio libre de tu camión con cargas de productores del camino al mercado
             mayorista.

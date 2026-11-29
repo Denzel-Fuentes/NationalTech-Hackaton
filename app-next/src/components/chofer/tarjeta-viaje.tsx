@@ -98,7 +98,7 @@ export function TarjetaViaje({ viaje, catalogos, corredor }: Props) {
         <MapaCorredor catalogos={catalogos} corredor={corredor} paradas={viaje.paradas} />
 
         <div>
-          <h3 className="mb-2 text-sm font-medium">Paradas</h3>
+          <h3 className="mb-2 font-heading text-base font-semibold">Paradas</h3>
           <ol className="flex flex-wrap gap-2">
             {viaje.paradas.map((p) => (
               <li key={`${p.orden}-${p.localidad}`} className="flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-sm">
@@ -115,7 +115,7 @@ export function TarjetaViaje({ viaje, catalogos, corredor }: Props) {
         <Separator />
 
         <div>
-          <h3 className="mb-2 text-sm font-medium">Cargas en tu viaje</h3>
+          <h3 className="mb-2 font-heading text-base font-semibold">Cargas en tu viaje</h3>
           {viaje.cargas.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               Todavía no llevas cargas de productores. Elige ofertas en la sección de abajo.
