@@ -1,0 +1,59 @@
+# Configuración de Firebase App Hosting para el backend "bolsa-cargas".
+# Referencia: https://firebase.google.com/docs/app-hosting/configure
+
+runConfig:
+  # Una sola instancia: mantiene el costo acotado y el orden de creadoEn estable.
+  minInstances: 0
+  maxInstances: 1
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 512
+
+env:
+  # Almacén de datos: Firestore en el despliegue (memoria es solo para la demo local).
+  - variable: ALMACEN
+    value: firestore
+    availability:
+      - RUNTIME
+
+  # auto = usa el modelo si hay clave y, si falla, cae a las reglas.
+  - variable: EXTRACTOR
+    value: auto
+    availability:
+      - RUNTIME
+
+  - variable: MODELO_IA
+    value: claude-opus-5-5
+    availability:
+      - RUNTIME
+
+  # Secretos de Cloud Secret Manager. Se crean con:
+  #   firebase apphosting:secrets:set <nombre-del-secreto>
+  - variable: ANTHROPIC_API_KEY
+    secret: anthropic-api-key
+    availability:
+      - RUNTIME
+
+  - variable: TWILIO_ACCOUNT_SID
+    secret: twilio-account-sid
+    availability:
+      - RUNTIME
+
+  - variable: TWILIO_AUTH_TOKEN
+    secret: twilio-auth-token
+    availability:
+      - RUNTIME
+
+  # A COMPLETAR: número del entorno de pruebas de Twilio, tal como aparece en su consola.
+  - variable: TWILIO_WHATSAPP_FROM
+    value: "whatsapp:+14155238886"
+    availability:
+      - RUNTIME
+
+  # A COMPLETAR: dirección pública del backend, sin barra final. La muestra la consola de
+  # App Hosting al crear el backend (formato https://bolsa-cargas--viajes-valles-scz.<region>.hosted.app).
+  # Con ella se verifica la firma de cada mensaje que llega de Twilio.
+  - variable: URL_PUBLICA
+    value: "https://bolsa-cargas--viajes-valles-scz.REGION.hosted.app"
+    availability:
+      - RUNTIME
