@@ -1,0 +1,31 @@
+{
+  "nota": "Datos SIMULADOS para la demostración. Productores y choferes son ficticios y se identifican con un alias.",
+  "productores": [
+    {"id": "p01", "alias": "Productor 01", "localidad": "comarapa"},
+    {"id": "p02", "alias": "Productor 02", "localidad": "comarapa"},
+    {"id": "p03", "alias": "Productor 03", "localidad": "mataral"},
+    {"id": "p04", "alias": "Productor 04", "localidad": "los_negros"},
+    {"id": "p05", "alias": "Productor 05", "localidad": "pampagrande"},
+    {"id": "p06", "alias": "Productor 06", "localidad": "mairana"},
+    {"id": "p07", "alias": "Productor 07", "localidad": "mairana"},
+    {"id": "p08", "alias": "Productor 08", "localidad": "samaipata"}
+  ],
+  "choferes": [
+    {"id": "c01", "alias": "Chofer 01", "camion_id": "camion_grande"},
+    {"id": "c02", "alias": "Chofer 02", "camion_id": "camion_mediano"},
+    {"id": "c03", "alias": "Chofer 03", "camion_id": "camioneta"}
+  ],
+  "viajes_iniciales": [
+    {"chofer_id": "c02", "origen": "comarapa", "carga_propia_kg": 2000, "dias_desde_hoy": 1, "nota": "Ya lleva carga parcial: busca completar su capacidad."},
+    {"chofer_id": "c03", "origen": "mairana", "carga_propia_kg": 400, "dias_desde_hoy": 1, "nota": "Camioneta con espacio libre."}
+  ],
+  "cargas_iniciales": [
+    {"productor_id": "p01", "producto": "papa", "cantidad_valor": 2500, "cantidad_unidad": "kg", "lugar_recojo": "comarapa", "dias_desde_hoy": 1},
+    {"productor_id": "p02", "producto": "papa", "cantidad_valor": 60, "cantidad_unidad": "quintal", "lugar_recojo": "comarapa", "dias_desde_hoy": 1},
+    {"productor_id": "p03", "producto": "tomate", "cantidad_valor": 80, "cantidad_unidad": "caja", "lugar_recojo": "mataral", "dias_desde_hoy": 1},
+    {"productor_id": "p04", "producto": "tomate", "cantidad_valor": 1200, "cantidad_unidad": "kg", "lugar_recojo": "los_negros", "dias_desde_hoy": 1},
+    {"productor_id": "p05", "producto": "pimenton", "cantidad_valor": 40, "cantidad_unidad": "caja", "lugar_recojo": "pampagrande", "dias_desde_hoy": 1},
+    {"productor_id": "p06", "producto": "durazno", "cantidad_valor": 30, "cantidad_unidad": "caja", "lugar_recojo": "mairana", "dias_desde_hoy": 1},
+    {"productor_id": "p08", "producto": "frutilla", "cantidad_valor": 300, "cantidad_unidad": "kg", "lugar_recojo": "samaipata", "dias_desde_hoy": 1}
+  ]
+}

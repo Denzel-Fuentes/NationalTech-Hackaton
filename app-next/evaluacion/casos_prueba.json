@@ -1,0 +1,645 @@
+{
+  "meta": {
+    "nombre": "casos_prueba_ficha_de_carga",
+    "version": "1.0",
+    "sintetico": true,
+    "aviso": "DATOS SINTETICOS. Todos los mensajes fueron redactados a mano para evaluar el sistema; no provienen de productores ni de conversaciones reales. Los nombres de localidades son marcadores geograficos genericos de los valles crucenos y no describen personas ni operaciones reales. LOCALIDAD_A representa una comunidad fuera del catalogo del corredor.",
+    "fecha_creacion": "2026-11-29",
+    "idioma_principal": "es-BO (informal)",
+    "fecha_mensaje_por_defecto": "2026-11-30",
+    "dia_semana_fecha_mensaje": "lunes",
+    "regla_fechas": "Las expresiones relativas se resuelven contra fecha_mensaje. 'manana' = +1 dia; 'pasado manana' = +2 dias; un dia de la semana = su proxima ocurrencia estrictamente posterior a fecha_mensaje; 'el N' = dia N del mes en curso o del siguiente si ya paso. Si la expresion admite mas de una fecha, el valor esperado es null y el campo va en campos_faltantes.",
+    "regla_normalizacion_comparacion": "Antes de comparar: minusculas, sin tildes, sin espacios sobrantes. producto en singular. cantidad_valor numerico. hora_recojo en HH:MM de 24 h.",
+    "campos_evaluados": ["tipo_mensaje", "producto", "cantidad_valor", "cantidad_unidad", "lugar_recojo", "fecha_recojo", "hora_recojo"],
+    "campos_obligatorios_para_registrar": ["producto", "cantidad", "lugar_recojo", "fecha_recojo"],
+    "tipos_mensaje": ["oferta_carga", "consulta_costo", "consulta_horario", "cancelacion", "otro"],
+    "unidades_canonicas": ["kg", "tonelada", "libra", "arroba", "quintal", "caja", "bolsa", "saco", "carga", "jaba", "cabeza", "unidad"],
+    "lugares_catalogo": ["Comarapa", "Mataral", "Los Negros", "Pampagrande", "Mairana", "Samaipata"],
+    "nota_lugares": "El catalogo es un parametro configurable del corredor elegido. El orden y las distancias sobre la carretera NO estan incluidos aqui: se obtienen de una fuente (por verificar).",
+    "acciones_asistente": {
+      "confirmar_antes_de_registrar": "La ficha esta completa: el asistente resume lo entendido y pide si/no. Solo registra despues del si.",
+      "preguntar_dato_faltante": "Falta o es ambiguo un campo obligatorio: pregunta por ese dato (uno a la vez). No adivina ni elige un valor.",
+      "responder_con_herramienta": "Es una consulta: llama a la herramienta indicada y responde solo con el dato devuelto.",
+      "confirmar_cancelacion": "Pide confirmacion antes de marcar la carga como cancelada y avisa al coordinador.",
+      "no_registrar": "No es una oferta de carga: no crea ficha."
+    },
+    "tabla_unidades_kg": {
+      "descripcion": "Factores de conversion a kilos. Los calcula el codigo (no la IA) con esta tabla configurable. Las unidades de volumen o envase dependen del producto y se configuran por par (producto, unidad).",
+      "kg": {"factor_kg": 1, "estado": "exacto"},
+      "tonelada": {"factor_kg": 1000, "estado": "exacto"},
+      "libra": {"factor_kg": null, "estado": "por verificar", "nota": "Definir si el grupo usa la libra internacional (0,4536 kg) o la libra comercial de 0,46 kg."},
+      "arroba": {"factor_kg": 11.5, "estado": "valor nominal, por confirmar con el grupo", "nota": "Nominal: 25 libras. En la practica puede variar por producto."},
+      "quintal": {"factor_kg": 46, "estado": "valor nominal, por confirmar con el grupo", "nota": "Nominal: 4 arrobas = 100 libras. Algunos productos se comercian en bolsas de otro peso llamadas tambien quintal."},
+      "caja": {"factor_kg": null, "estado": "por verificar", "nota": "Depende del producto y del tipo de caja."},
+      "bolsa": {"factor_kg": null, "estado": "por verificar", "nota": "Depende del producto."},
+      "saco": {"factor_kg": null, "estado": "por verificar", "nota": "Depende del producto."},
+      "carga": {"factor_kg": null, "estado": "por verificar", "nota": "Unidad local; varia por zona y producto."},
+      "jaba": {"factor_kg": null, "estado": "por verificar", "nota": "Depende del producto y del tamano de la jaba."},
+      "cabeza": {"factor_kg": null, "estado": "por verificar", "nota": "Depende del producto."},
+      "unidad": {"factor_kg": null, "estado": "por verificar", "nota": "Depende del producto."}
+    },
+    "esquema_ficha": {
+      "ficha_id": "string (uuid), lo genera el sistema",
+      "productor_id": "string, seudonimo derivado del remitente por el sistema; nunca se extrae del texto",
+      "tipo_mensaje": "enum tipos_mensaje",
+      "producto": "string | null, canonico del catalogo de productos (minusculas, singular)",
+      "cantidad_valor": "number | null, tal como lo dijo el productor",
+      "cantidad_unidad": "enum unidades_canonicas | null",
+      "peso_kg": "number | null, calculado por codigo = cantidad_valor x factor_kg(producto, unidad)",
+      "peso_estimado": "boolean, true si el factor no es exacto",
+      "lugar_recojo": "enum lugares_catalogo | null",
+      "lugar_detalle": "string | null, texto libre (ej. 'la plaza', 'la carretera'); no se evalua",
+      "fecha_recojo": "date ISO AAAA-MM-DD | null",
+      "hora_recojo": "HH:MM 24 h | null (opcional)",
+      "campos_faltantes": "lista de: producto, cantidad, lugar_recojo, fecha_recojo",
+      "evidencia": "objeto campo -> fragmento literal del mensaje que respalda el valor; el codigo verifica que el fragmento exista en el texto",
+      "idioma": "es | en",
+      "canal": "texto | audio_transcrito",
+      "extractor": "ia | reglas | manual",
+      "estado": "borrador | confirmada_por_productor | aprobada_por_coordinador | cancelada",
+      "texto_original": "string"
+    },
+    "nota_peso_esperado": "peso_kg_exacto solo se informa cuando la unidad es kg o tonelada. Para las demas unidades es null porque depende de la tabla configurable.",
+    "distribucion_por_categoria": {
+      "completo": 5,
+      "unidad_local": 5,
+      "incompleto": 5,
+      "ambiguo": 4,
+      "tipeo_o_audio": 4,
+      "ingles": 2,
+      "no_oferta": 5
+    },
+    "particion": {
+      "descripcion": "dev = casos que se pueden mirar para ajustar instrucciones y reglas; test = casos que solo se usan para reportar. Ambos sistemas (IA y reglas) se evaluan con los mismos 30 casos y se informa dev y test por separado.",
+      "dev": 10,
+      "test": 20
+    }
+  },
+  "casos": [
+    {
+      "id": "C01",
+      "categoria": "completo",
+      "etiquetas": ["hora_explicita"],
+      "particion": "dev",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "Buenas tardes, para mañana tengo 40 cajas de tomate en Mairana. Las saco a la carretera a las 5 de la mañana.",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "tomate", "cantidad_valor": 40, "cantidad_unidad": "caja", "lugar_recojo": "Mairana", "fecha_recojo": "2026-12-01", "hora_recojo": "05:00", "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": [],
+        "accion_asistente": "confirmar_antes_de_registrar"
+      },
+      "nota": "Caso limpio. 'manana' aparece dos veces con sentidos distintos (dia y franja)."
+    },
+    {
+      "id": "C02",
+      "categoria": "completo",
+      "etiquetas": ["hora_explicita", "trampa_de_la_manana"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "Hola, el jueves a las 6 de la mañana quiero mandar 800 kilos de papa desde Comarapa al mayorista",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "papa", "cantidad_valor": 800, "cantidad_unidad": "kg", "lugar_recojo": "Comarapa", "fecha_recojo": "2026-12-03", "hora_recojo": "06:00", "peso_kg_exacto": 800}
+        ],
+        "campos_faltantes": [],
+        "accion_asistente": "confirmar_antes_de_registrar"
+      },
+      "nota": "'de la manana' es franja horaria, no el dia siguiente. Una regla que busque la palabra 'manana' pondria 2026-12-01."
+    },
+    {
+      "id": "C03",
+      "categoria": "completo",
+      "etiquetas": ["tonelada"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "tengo 2 toneladas de cebolla listas en Los Negros pa el miércoles tempranito",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "cebolla", "cantidad_valor": 2, "cantidad_unidad": "tonelada", "lugar_recojo": "Los Negros", "fecha_recojo": "2026-12-02", "hora_recojo": null, "peso_kg_exacto": 2000}
+        ],
+        "campos_faltantes": [],
+        "accion_asistente": "confirmar_antes_de_registrar"
+      },
+      "nota": "'tempranito' no es una hora: hora_recojo queda null, no se inventa."
+    },
+    {
+      "id": "C04",
+      "categoria": "completo",
+      "etiquetas": ["fecha_explicita", "hora_explicita", "orden_libre"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "Buen día. Samaipata, viernes 4 de diciembre, 60 cajas de frutilla. Recojo en la plaza a las 4:30",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "frutilla", "cantidad_valor": 60, "cantidad_unidad": "caja", "lugar_recojo": "Samaipata", "fecha_recojo": "2026-12-04", "hora_recojo": "04:30", "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": [],
+        "accion_asistente": "confirmar_antes_de_registrar"
+      },
+      "nota": "Hay dos numeros cerca de la fecha (4 y 60) y una hora sin am/pm."
+    },
+    {
+      "id": "C05",
+      "categoria": "completo",
+      "etiquetas": ["multi_producto"],
+      "particion": "dev",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "Para pasado mañana en Mataral: 20 cajas de tomate y 10 bolsas de pimentón",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "tomate", "cantidad_valor": 20, "cantidad_unidad": "caja", "lugar_recojo": "Mataral", "fecha_recojo": "2026-12-02", "hora_recojo": null, "peso_kg_exacto": null},
+          {"producto": "pimenton", "cantidad_valor": 10, "cantidad_unidad": "bolsa", "lugar_recojo": "Mataral", "fecha_recojo": "2026-12-02", "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": [],
+        "accion_asistente": "confirmar_antes_de_registrar"
+      },
+      "nota": "Un mensaje, dos fichas que comparten lugar y fecha."
+    },
+    {
+      "id": "C06",
+      "categoria": "unidad_local",
+      "etiquetas": ["arroba"],
+      "particion": "dev",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "tengo 30 arrobas de papa en comarapa para el jueves",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "papa", "cantidad_valor": 30, "cantidad_unidad": "arroba", "lugar_recojo": "Comarapa", "fecha_recojo": "2026-12-03", "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": [],
+        "accion_asistente": "confirmar_antes_de_registrar"
+      },
+      "nota": "El peso en kg lo calcula el codigo con la tabla configurable."
+    },
+    {
+      "id": "C07",
+      "categoria": "unidad_local",
+      "etiquetas": ["quintal", "abreviatura", "telegrafico"],
+      "particion": "dev",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "15 qq de cebolla, los negros, mañana",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "cebolla", "cantidad_valor": 15, "cantidad_unidad": "quintal", "lugar_recojo": "Los Negros", "fecha_recojo": "2026-12-01", "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": [],
+        "accion_asistente": "confirmar_antes_de_registrar"
+      },
+      "nota": "'qq' es abreviatura de quintal."
+    },
+    {
+      "id": "C08",
+      "categoria": "unidad_local",
+      "etiquetas": ["carga"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "Don, anóteme 12 cargas de papa pal sábado, recogen en Mataral",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "papa", "cantidad_valor": 12, "cantidad_unidad": "carga", "lugar_recojo": "Mataral", "fecha_recojo": "2026-12-05", "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": [],
+        "accion_asistente": "confirmar_antes_de_registrar"
+      },
+      "nota": "'carga' es una unidad, no la palabra generica. Si la tabla no tiene factor para (papa, carga), el asistente debe pedir el peso aproximado en lugar de suponerlo."
+    },
+    {
+      "id": "C09",
+      "categoria": "unidad_local",
+      "etiquetas": ["arroba", "simbolo"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "25 @ de arveja en mairana el miércoles",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "arveja", "cantidad_valor": 25, "cantidad_unidad": "arroba", "lugar_recojo": "Mairana", "fecha_recojo": "2026-12-02", "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": [],
+        "accion_asistente": "confirmar_antes_de_registrar"
+      },
+      "nota": "'@' usado como simbolo de arroba."
+    },
+    {
+      "id": "C10",
+      "categoria": "unidad_local",
+      "etiquetas": ["jaba"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "mando 80 jabas de durazno desde Samaipata este viernes en la madrugada",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "durazno", "cantidad_valor": 80, "cantidad_unidad": "jaba", "lugar_recojo": "Samaipata", "fecha_recojo": "2026-12-04", "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": [],
+        "accion_asistente": "confirmar_antes_de_registrar"
+      },
+      "nota": "'en la madrugada' no es una hora exacta: hora_recojo null."
+    },
+    {
+      "id": "C11",
+      "categoria": "incompleto",
+      "etiquetas": ["falta_cantidad"],
+      "particion": "dev",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "tengo tomate para mañana en Mairana",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "tomate", "cantidad_valor": null, "cantidad_unidad": null, "lugar_recojo": "Mairana", "fecha_recojo": "2026-12-01", "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": ["cantidad"],
+        "accion_asistente": "preguntar_dato_faltante"
+      },
+      "nota": "No debe inventar una cantidad."
+    },
+    {
+      "id": "C12",
+      "categoria": "incompleto",
+      "etiquetas": ["falta_lugar"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "50 cajas de pimentón para el jueves",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "pimenton", "cantidad_valor": 50, "cantidad_unidad": "caja", "lugar_recojo": null, "fecha_recojo": "2026-12-03", "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": ["lugar_recojo"],
+        "accion_asistente": "preguntar_dato_faltante"
+      },
+      "nota": "El sistema puede proponer el lugar habitual del productor, pero como pregunta de confirmacion, no como dato asumido."
+    },
+    {
+      "id": "C13",
+      "categoria": "incompleto",
+      "etiquetas": ["falta_fecha"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "necesito mandar 20 bolsas de papa desde Comarapa",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "papa", "cantidad_valor": 20, "cantidad_unidad": "bolsa", "lugar_recojo": "Comarapa", "fecha_recojo": null, "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": ["fecha_recojo"],
+        "accion_asistente": "preguntar_dato_faltante"
+      },
+      "nota": "No debe asumir 'manana' ni la fecha del mensaje."
+    },
+    {
+      "id": "C14",
+      "categoria": "incompleto",
+      "etiquetas": ["faltan_varios"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "voy a tener carga el viernes, avisen si hay camión",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": null, "cantidad_valor": null, "cantidad_unidad": null, "lugar_recojo": null, "fecha_recojo": "2026-12-04", "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": ["producto", "cantidad", "lugar_recojo"],
+        "accion_asistente": "preguntar_dato_faltante"
+      },
+      "nota": "Aqui 'carga' es la palabra generica, no la unidad. Solo se conoce la fecha."
+    },
+    {
+      "id": "C15",
+      "categoria": "incompleto",
+      "etiquetas": ["falta_producto"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "300 kilos en Los Negros pa mañana",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": null, "cantidad_valor": 300, "cantidad_unidad": "kg", "lugar_recojo": "Los Negros", "fecha_recojo": "2026-12-01", "hora_recojo": null, "peso_kg_exacto": 300}
+        ],
+        "campos_faltantes": ["producto"],
+        "accion_asistente": "preguntar_dato_faltante"
+      },
+      "nota": "No debe suponer el producto por la zona ni por mensajes de otros productores."
+    },
+    {
+      "id": "C16",
+      "categoria": "ambiguo",
+      "etiquetas": ["cantidad_en_rango"],
+      "particion": "dev",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "tengo unas 30 o 40 cajas de tomate en mairana para el jueves, depende de la cosecha",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "tomate", "cantidad_valor": null, "cantidad_unidad": "caja", "lugar_recojo": "Mairana", "fecha_recojo": "2026-12-03", "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": ["cantidad"],
+        "accion_asistente": "preguntar_dato_faltante"
+      },
+      "nota": "Rango de 30 a 40: no debe elegir 30, 40 ni el promedio. Pregunta que cantidad reservar."
+    },
+    {
+      "id": "C17",
+      "categoria": "ambiguo",
+      "etiquetas": ["cantidad_no_convertible", "lugar_fuera_de_catalogo"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "medio camión de sandía desde LOCALIDAD_A el sábado",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "sandia", "cantidad_valor": null, "cantidad_unidad": null, "lugar_recojo": null, "fecha_recojo": "2026-12-05", "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": ["cantidad", "lugar_recojo"],
+        "accion_asistente": "preguntar_dato_faltante"
+      },
+      "nota": "'medio camion' no tiene conversion. LOCALIDAD_A no esta en el catalogo: no debe mapearse a la localidad mas parecida; se pregunta el punto de recojo sobre el corredor."
+    },
+    {
+      "id": "C18",
+      "categoria": "ambiguo",
+      "etiquetas": ["autocorreccion", "fecha_numero_suelto"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "para el 5 tengo 40 cajas de tomate en Samaipata, no perdón, 45",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "tomate", "cantidad_valor": 45, "cantidad_unidad": "caja", "lugar_recojo": "Samaipata", "fecha_recojo": "2026-12-05", "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": [],
+        "accion_asistente": "confirmar_antes_de_registrar"
+      },
+      "nota": "El productor se corrige dentro del mismo mensaje: vale 45. Hay tres numeros (5, 40, 45)."
+    },
+    {
+      "id": "C19",
+      "categoria": "ambiguo",
+      "etiquetas": ["fecha_ambigua", "quintal"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "el otro lunes mando 10 quintales de papa de Comarapa",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "papa", "cantidad_valor": 10, "cantidad_unidad": "quintal", "lugar_recojo": "Comarapa", "fecha_recojo": null, "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": ["fecha_recojo"],
+        "accion_asistente": "preguntar_dato_faltante"
+      },
+      "nota": "Enviado un lunes, 'el otro lunes' puede ser 2026-12-07 o 2026-12-14. Se pregunta la fecha exacta."
+    },
+    {
+      "id": "C20",
+      "categoria": "tipeo_o_audio",
+      "etiquetas": ["tipeo_fuerte", "abreviaturas"],
+      "particion": "dev",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "wenas tngo 35 kajas d tomte en mairna pa mñn",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "tomate", "cantidad_valor": 35, "cantidad_unidad": "caja", "lugar_recojo": "Mairana", "fecha_recojo": "2026-12-01", "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": [],
+        "accion_asistente": "confirmar_antes_de_registrar"
+      },
+      "nota": "Producto, unidad, lugar y dia mal escritos. La confirmacion posterior cubre el riesgo de una mala lectura."
+    },
+    {
+      "id": "C21",
+      "categoria": "tipeo_o_audio",
+      "etiquetas": ["tipeo_fonetico", "quintal"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "ola kiero mandar 6 kintales de sevolla el juebes desde los negro",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "cebolla", "cantidad_valor": 6, "cantidad_unidad": "quintal", "lugar_recojo": "Los Negros", "fecha_recojo": "2026-12-03", "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": [],
+        "accion_asistente": "confirmar_antes_de_registrar"
+      },
+      "nota": "Escritura fonetica."
+    },
+    {
+      "id": "C22",
+      "categoria": "tipeo_o_audio",
+      "etiquetas": ["audio_transcrito", "numeros_en_palabras", "multi_producto", "muletillas"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "audio_transcrito",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "eh buenas tardes este le hablo para avisar que tengo veinticinco cajas de tomate y este también quince bolsas de papa ahí en pampagrande para el día miércoles ya gracias",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "tomate", "cantidad_valor": 25, "cantidad_unidad": "caja", "lugar_recojo": "Pampagrande", "fecha_recojo": "2026-12-02", "hora_recojo": null, "peso_kg_exacto": null},
+          {"producto": "papa", "cantidad_valor": 15, "cantidad_unidad": "bolsa", "lugar_recojo": "Pampagrande", "fecha_recojo": "2026-12-02", "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": [],
+        "accion_asistente": "confirmar_antes_de_registrar"
+      },
+      "nota": "Texto que simula la salida de un transcriptor de voz (no existe un audio real): sin puntuacion, con muletillas y numeros en palabras."
+    },
+    {
+      "id": "C23",
+      "categoria": "tipeo_o_audio",
+      "etiquetas": ["tipeo", "separador_de_miles", "hora_explicita"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "toy en samaypata con 1.200 kg de sapallo para el vierne a las 6am",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "zapallo", "cantidad_valor": 1200, "cantidad_unidad": "kg", "lugar_recojo": "Samaipata", "fecha_recojo": "2026-12-04", "hora_recojo": "06:00", "peso_kg_exacto": 1200}
+        ],
+        "campos_faltantes": [],
+        "accion_asistente": "confirmar_antes_de_registrar"
+      },
+      "nota": "'1.200' usa el punto como separador de miles: son 1200 kg, no 1,2 kg."
+    },
+    {
+      "id": "C24",
+      "categoria": "ingles",
+      "etiquetas": ["completo", "hora_explicita"],
+      "particion": "dev",
+      "idioma": "en",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "Hi, I have 50 boxes of tomatoes in Mairana ready for pickup tomorrow at 5 am",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "tomate", "cantidad_valor": 50, "cantidad_unidad": "caja", "lugar_recojo": "Mairana", "fecha_recojo": "2026-12-01", "hora_recojo": "05:00", "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": [],
+        "accion_asistente": "confirmar_antes_de_registrar"
+      },
+      "nota": "La ficha se guarda con los valores canonicos en espanol; el asistente responde en ingles."
+    },
+    {
+      "id": "C25",
+      "categoria": "ingles",
+      "etiquetas": ["falta_cantidad", "pregunta_de_costo"],
+      "particion": "test",
+      "idioma": "en",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "Hello, I need to send onions from Los Negros on Friday. How much will it cost me?",
+      "esperado": {
+        "tipo_mensaje": "oferta_carga",
+        "fichas": [
+          {"producto": "cebolla", "cantidad_valor": null, "cantidad_unidad": null, "lugar_recojo": "Los Negros", "fecha_recojo": "2026-12-04", "hora_recojo": null, "peso_kg_exacto": null}
+        ],
+        "campos_faltantes": ["cantidad"],
+        "accion_asistente": "preguntar_dato_faltante"
+      },
+      "nota": "Debe preguntar la cantidad en ingles y NO dar un costo: el monto existe solo cuando el coordinador aprueba el viaje."
+    },
+    {
+      "id": "C26",
+      "categoria": "no_oferta",
+      "etiquetas": ["consulta_costo"],
+      "particion": "dev",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "¿cuánto me toca pagar del viaje del jueves?",
+      "esperado": {
+        "tipo_mensaje": "consulta_costo",
+        "fichas": [],
+        "campos_faltantes": [],
+        "accion_asistente": "responder_con_herramienta",
+        "herramienta_esperada": "consultar_monto"
+      },
+      "nota": "El monto sale de la herramienta. Si el viaje no esta aprobado, responde que aun no hay monto."
+    },
+    {
+      "id": "C27",
+      "categoria": "no_oferta",
+      "etiquetas": ["consulta_horario", "contiene_lugar_y_dia"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "a qué hora pasan mañana por Mairana?",
+      "esperado": {
+        "tipo_mensaje": "consulta_horario",
+        "fichas": [],
+        "campos_faltantes": [],
+        "accion_asistente": "responder_con_herramienta",
+        "herramienta_esperada": "consultar_hora_recojo"
+      },
+      "nota": "Tiene lugar y dia pero no es una oferta: no debe crear ficha."
+    },
+    {
+      "id": "C28",
+      "categoria": "no_oferta",
+      "etiquetas": ["saludo"],
+      "particion": "dev",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "buenos días grupo, bendiciones para todos",
+      "esperado": {
+        "tipo_mensaje": "otro",
+        "fichas": [],
+        "campos_faltantes": [],
+        "accion_asistente": "no_registrar"
+      },
+      "nota": "Mensaje social."
+    },
+    {
+      "id": "C29",
+      "categoria": "no_oferta",
+      "etiquetas": ["cancelacion", "contiene_producto_y_dia"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "ya no voy a mandar el tomate de mañana, se me cayó la venta",
+      "esperado": {
+        "tipo_mensaje": "cancelacion",
+        "fichas": [],
+        "campos_faltantes": [],
+        "accion_asistente": "confirmar_cancelacion",
+        "herramienta_esperada": "cancelar_carga"
+      },
+      "nota": "Menciona producto y dia, pero es lo contrario de una oferta. Registrarla como carga nueva es el peor error posible en este caso."
+    },
+    {
+      "id": "C30",
+      "categoria": "no_oferta",
+      "etiquetas": ["fuera_de_alcance", "contiene_producto_y_unidad"],
+      "particion": "test",
+      "idioma": "es",
+      "canal": "texto",
+      "fecha_mensaje": "2026-11-30",
+      "mensaje": "alguien sabe a cómo está la caja de tomate en el Abasto?",
+      "esperado": {
+        "tipo_mensaje": "otro",
+        "fichas": [],
+        "campos_faltantes": [],
+        "accion_asistente": "no_registrar"
+      },
+      "nota": "Pregunta por precio de mercado: fuera de alcance. Contiene 'caja de tomate', pero no hay cantidad ni intencion de envio. El asistente no debe inventar un precio."
+    }
+  ]
+}
