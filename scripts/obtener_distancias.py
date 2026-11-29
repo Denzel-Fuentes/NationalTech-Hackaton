@@ -1,7 +1,7 @@
 """Descarga una sola vez las coordenadas y distancias reales del corredor.
 
 Fuentes: Nominatim (geocodificación) y OSRM (rutas), ambos sobre OpenStreetMap.
-El resultado se guarda en datos/ para que la aplicación funcione sin internet.
+El resultado se guarda en app-next/src/datos/ para que la aplicación funcione sin internet.
 
 Uso:  python scripts/obtener_distancias.py
 """
@@ -12,7 +12,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-DATOS = Path(__file__).resolve().parent.parent / "datos"
+DATOS = Path(__file__).resolve().parent.parent / "app-next" / "src" / "datos"
 AGENTE = "rutas-valles-prototipo/0.1"
 
 # Localidades del corredor valles cruceños -> Santa Cruz de la Sierra.
@@ -125,7 +125,7 @@ def main():
         "fecha_consulta": date.today().isoformat(),
         "nota": "Tiempos con perfil de automóvil; el factor para camión es un supuesto en parametros.json.",
     }
-    DATOS.mkdir(exist_ok=True)
+    DATOS.mkdir(parents=True, exist_ok=True)
     (DATOS / "localidades.json").write_text(json.dumps({
         "fuente": fuente, "mercado": mercado,
         "localidades": [puntos[i] for i in orden],
@@ -133,7 +133,7 @@ def main():
     (DATOS / "matriz_distancias.json").write_text(json.dumps({
         "fuente": fuente, "ids": [p["id"] for p in todos], "km": km, "minutos": minutos,
     }, ensure_ascii=False, indent=2), encoding="utf-8")
-    (DATOS / "corredor.geojson").write_text(json.dumps({
+    (DATOS / "corredor.json").write_text(json.dumps({
         "type": "Feature", "properties": {"fuente": fuente},
         "geometry": ruta["routes"][0]["geometry"],
     }, ensure_ascii=False), encoding="utf-8")

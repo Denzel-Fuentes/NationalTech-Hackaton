@@ -1,6 +1,0 @@
-fastapi
-uvicorn
-anthropic
-pydantic
-python-dotenv
-pytest

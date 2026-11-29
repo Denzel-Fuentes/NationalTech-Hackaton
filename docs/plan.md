@@ -83,7 +83,7 @@ El corredor es prácticamente una sola carretera: un camión que sale de una loc
 
 ### Distancias reales
 
-`scripts/obtener_distancias.py` se corre una vez con internet: geocodifica las localidades, pide la matriz y la geometría a un motor de rutas sobre OpenStreetMap y guarda todo en `datos/`. El orden de las localidades sale de la matriz, no se escribe a mano. La demo funciona después sin conexión.
+`scripts/obtener_distancias.py` se corre una vez con internet: geocodifica las localidades, pide la matriz y la geometría a un motor de rutas sobre OpenStreetMap y guarda todo en `app-next/src/datos/` (solo usa la biblioteca estándar de Python). El orden de las localidades sale de la matriz, no se escribe a mano. La demo funciona después sin conexión.
 
 ### Canal de mensajes
 
@@ -120,7 +120,7 @@ Cada bloque dura una hora y media. Con dos personas, las pantallas pasan al fren
 
 ## 6. Evidencia de la IA
 
-- **Casos:** `evaluacion/casos_prueba.json`, 30 mensajes sintéticos con su ficha esperada. Categorías: completo 5, unidad local 5, incompleto 5, ambiguo 4, errores de tipeo 4, inglés 2, no es oferta 5. Partición: 10 para desarrollo y 20 para prueba.
+- **Casos:** `app-next/evaluacion/casos_prueba.json`, 30 mensajes sintéticos con su ficha esperada. Categorías: completo 5, unidad local 5, incompleto 5, ambiguo 4, errores de tipeo 4, inglés 2, no es oferta 5. Partición: 10 para desarrollo y 20 para prueba.
 - **Línea base sin IA:** normalización, diccionarios de productos, unidades, lugares y días, y una expresión regular. Hecha en serio, no débil a propósito.
 - **Métricas:** aciertos por campo, ficha exacta por mensaje, tasa de invención (valor donde se esperaba vacío), falsos registros (mensajes que no eran oferta), latencia y costo por mensaje.
 - **Tabla:** filas con las métricas; columnas Reglas, IA y, si se llega, IA local. Se reportan conteos (por ejemplo 17 de 20) y se aclara que 30 casos sintéticos no dan significancia estadística.

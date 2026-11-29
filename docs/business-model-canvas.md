@@ -108,7 +108,7 @@ espacio en la misma ruta y fecha.
   de referencia, aplicación web del chofer, canal de WhatsApp.
 - **Datos:** catálogo de localidades del corredor, distancias reales sobre OpenStreetMap,
   precio del diésel, consumo y capacidad de camiones, tabla de unidades locales.
-- **Evaluación:** casos de prueba y métricas en `evaluacion/`.
+- **Evaluación:** casos de prueba y métricas en `app-next/evaluacion/`.
 - **Red:** suficientes productores y choferes en la misma ruta para que haya
   coincidencias.
 - **Personas:** equipo de desarrollo y mantenimiento.

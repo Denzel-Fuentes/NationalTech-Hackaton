@@ -151,7 +151,7 @@ La mensajería es el costo de las conversaciones de WhatsApp Business cuando ese
 
 | Punto | Qué se hizo |
 |---|---|
-| **Datos** | Distancias de OpenStreetMap, con fuente y fecha en cada archivo. El precio del diésel cita su origen. Los casos de prueba, los productores y los choferes están marcados como sintéticos o simulados. |
+| **Datos** | Distancias de OpenStreetMap, con fuente y fecha en cada archivo, obtenidas con `scripts/obtener_distancias.py`. El precio del diésel cita su origen. Los casos de prueba, los productores y los choferes están marcados como sintéticos o simulados. |
 | **Privacidad** | Productores y choferes se guardan con un alias. El número de WhatsApp se guarda solo para poder responder y en pantalla se ven únicamente sus últimos cuatro dígitos. Al modelo solo se envía el texto del mensaje: ni teléfono ni nombre. |
 | **Sesgos y alucinaciones** | El modelo puede dejar campos vacíos y debe citar el fragmento del mensaje del que sale cada dato; el código descarta lo que no aparece en el texto o no está en los catálogos. Los kilos y los fletes los calcula el código. Se mide la tasa de datos inventados. |
 | **Supervisión humana** | El productor confirma su ficha antes de que se publique y confirma cada propuesta de un chofer. El chofer decide qué cargas acepta; la sugerencia no se aplica sola. |

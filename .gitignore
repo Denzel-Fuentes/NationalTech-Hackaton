@@ -1,9 +1,5 @@
 .env
-.venv/
-__pycache__/
-*.pyc
-*.db
-.pytest_cache/
+.env.local
 
 # registros de las herramientas de Firebase
 *-debug.log
