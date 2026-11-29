@@ -265,6 +265,11 @@ function fecha(plano: string, hoy: string): string | null {
   return halladas.size === 1 ? [...halladas][0] : null;
 }
 
+/** Pregunta por el flete o la hora de paso de una carga propia (texto ya sin tildes). */
+export function preguntaPorSuCarga(plano: string): boolean {
+  return CONSULTA_COSTO.test(plano) || CONSULTA_HORARIO.test(plano);
+}
+
 function tipo(plano: string, hayCantidad: boolean, hayProducto: boolean): TipoMensaje {
   if (CONSULTA_COSTO.test(plano)) return "consulta_costo";
   if (CONSULTA_HORARIO.test(plano)) return "consulta_horario";

@@ -6,7 +6,7 @@
 import { almacen } from "@/lib/almacen";
 import { aliasDe } from "@/lib/canal/whatsapp";
 import { hoyBolivia, idLocalidad, nombreLocalidad, nombresLugares, sinTildes, sumarDias } from "@/lib/dominio/catalogos";
-import { calcularPeso, camposFaltantes, extraer, leerCampos, modoActivo } from "@/lib/extraccion";
+import { calcularPeso, camposFaltantes, extraer, leerCampos, modoActivo, preguntaPorSuCarga } from "@/lib/extraccion";
 import { cargaEnViaje, conEspacio } from "@/lib/servicios/viajes";
 import type {
   Carga,
@@ -283,7 +283,9 @@ async function procesar(productorId: string, texto: string, hoy: FechaIso): Prom
   const incompleta = await ultima(productorId, "incompleta");
   if (incompleta) return completar(incompleta, texto, hoy);
 
-  if (CONSULTA_ESPACIO.test(sinTildes(texto))) {
+  // "¿A qué hora pasa el camión?" habla de su propia carga, no de buscar espacio.
+  const plano = sinTildes(texto);
+  if (CONSULTA_ESPACIO.test(plano) && !preguntaPorSuCarga(plano)) {
     return [await consultaEspacio(productorId, texto, hoy), "reglas", null];
   }
 

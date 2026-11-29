@@ -7,7 +7,7 @@ import type { ResultadoExtraccion } from "@/lib/tipos";
 import { extraerConIa } from "./ia";
 import { extraerConReglas } from "./reglas";
 
-export { leerCampos, extraerConReglas } from "./reglas";
+export { leerCampos, extraerConReglas, preguntaPorSuCarga } from "./reglas";
 export { calcularPeso, camposFaltantes, faltantesDeResultado } from "./normalizar";
 export { modeloIa } from "./ia";
 

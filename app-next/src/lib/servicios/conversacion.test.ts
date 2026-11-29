@@ -113,6 +113,8 @@ describe("conversación con el productor", () => {
     expect(await decir("p07", "cuánto me toca pagar?")).toContain("Falta que confirmes");
     const respuesta = await decir("p07", "sí");
     expect(respuesta).toContain(`Confirmado. ${viaje.choferAlias} pasa por Mairana`);
+    // Menciona "camión" y termina en "?", pero pregunta por su carga, no por espacio.
+    expect(await decir("p07", "¿a qué hora pasa el camión?")).toContain(`${viaje.choferAlias} pasa por Mairana`);
     const [carga] = await cargas("p07");
     expect(carga.estado).toBe("asignada");
     expect(carga.viajeId).toBe(viaje.id);
