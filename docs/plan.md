@@ -208,10 +208,24 @@ La duración del pitch es un supuesto; confirmar con la organización.
 6. **Carpeta sincronizada en la nube.** La base de datos y el entorno virtual pueden bloquearse; ponerlos fuera de la carpeta o pausar la sincronización.
 7. **Micrófono en el navegador.** Solo funciona en `localhost` o con HTTPS; agregar un botón para subir un archivo de audio.
 
-## 13. Decisiones pendientes
+## 13. Decisiones tomadas
 
-- Cuántas personas son y quién toma cada frente.
-- Qué proveedor de modelo de lenguaje y de voz se usa.
-- Horario oficial: inicio, congelamiento de código y pitches.
-- Mercado mayorista de destino y localidades que entran al corredor.
-- Por qué canal se entrega la declaración formal que piden las reglas del evento.
+- **Equipo:** una sola persona. Los tres frentes se hacen en serie.
+- **Cierre:** 15:30 del 29/11/2026.
+- **Destino:** Nuevo Mercado Mayorista Abasto Sur, en el 8vo anillo entre la Doble Vía a La Guardia y la Av. Moscú. Es el mayorista de hortalizas y frutas de la ciudad y queda sobre la entrada natural desde los valles.
+- **Localidades del corredor:** Comarapa, Mataral, Los Negros, Pampagrande, Mairana y Samaipata. El orden y los km salen del motor de rutas.
+- **Modelo de lenguaje:** decidido; se documenta en el README.
+- **Declaración que piden las reglas del evento:** va en el README.
+
+## 14. Recorte para una persona hasta el cierre
+
+Orden estricto; cada paso termina en algo que funciona y en un commit.
+
+1. Esqueleto, datos y distancias reales.
+2. Optimizador, costos y reparto, con sus pruebas.
+3. API, base de datos y extractor por reglas.
+4. Chat web y panel del coordinador: flujo completo de punta a punta.
+5. Extracción con el modelo de lenguaje y evaluación de los 30 casos.
+6. README: declaración, supuestos de impacto, costos, uso responsable y qué es simulado.
+
+**Fuera por tiempo:** WhatsApp real, audio, modelo local y el asistente conversacional completo. Del asistente queda lo mínimo: preguntar el dato que falta y confirmar antes de registrar.
