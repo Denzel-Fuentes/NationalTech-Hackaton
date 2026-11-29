@@ -16,7 +16,7 @@ El litro de diésel pasó de Bs 9,80 a Bs 20,57 entre el 19 de septiembre y el 2
 4. El coordinador ve el mapa, el costo en bolivianos, cuánto paga cada productor y la comparación contra ir cada uno por su cuenta. Corrige si hace falta y aprueba.
 5. Cada productor recibe su hora de recojo y su monto.
 
-El canal de la demostración es un chat web que simula WhatsApp. El servicio que recibe los mensajes es independiente del canal.
+Los mensajes entran por WhatsApp (entorno de pruebas de Twilio) o por el chat web incluido. Los dos canales usan el mismo servicio, así que el chat web sirve de respaldo y de monitor de lo que llega por WhatsApp.
 
 ## Cómo ejecutarlo
 
@@ -34,10 +34,19 @@ copy .env.example .env
 
 En `.env` va la clave del modelo de lenguaje (`ANTHROPIC_API_KEY`). Sin clave, el sistema funciona igual usando el extractor por reglas y lo indica en pantalla.
 
+### Conectar WhatsApp
+
+1. Crear una cuenta en Twilio y activar el entorno de pruebas de WhatsApp. Cada celular que vaya a escribir se une enviando el código que muestra la consola.
+2. Completar en `.env`: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` y `URL_PUBLICA`.
+3. Exponer el servidor con un túnel, por ejemplo `cloudflared tunnel --url http://localhost:8000`, y copiar la dirección en `URL_PUBLICA`.
+4. En la configuración del entorno de pruebas de Twilio, poner como dirección de mensajes entrantes `https://<túnel>/api/webhooks/whatsapp`, con método POST.
+
+Con `URL_PUBLICA` definida se verifica la firma de cada mensaje entrante. El túnel expone también el panel, que no tiene control de acceso: es aceptable para una demostración, no para producción.
+
 Si la carpeta del proyecto está sincronizada en la nube, conviene crear el entorno virtual fuera de ella. La base de datos ya se guarda fuera, en la carpeta del usuario.
 
 ```powershell
-.venv\Scripts\python -m pytest                              # 17 pruebas
+.venv\Scripts\python -m pytest                              # 22 pruebas
 .venv\Scripts\python evaluacion\evaluar_extraccion.py       # IA contra reglas, 30 casos
 .venv\Scripts\python evaluacion\evaluar_optimizador.py      # heurística contra fuerza bruta
 .venv\Scripts\python scripts\obtener_distancias.py          # vuelve a descargar las distancias
@@ -67,6 +76,7 @@ app/
   extraccion_ia.py        modelo de lenguaje con salida estructurada
   extraccion_reglas.py    alternativa sin IA
   normalizar.py           validación común a los dos extractores
+  canal_whatsapp.py       entrada y salida por WhatsApp (webhook y API de Twilio)
   servicio_mensajes.py    conversación: pregunta lo que falta y confirma antes de registrar
   optimizador.py          arma los viajes
   costos.py               modelo de costo y regla de reparto
@@ -151,19 +161,20 @@ Modelo de negocio: [`docs/business-model-canvas.md`](docs/business-model-canvas.
 | Punto | Qué se hizo |
 |---|---|
 | **Datos** | Distancias de OpenStreetMap, con fuente y fecha en cada archivo. El precio del diésel cita su origen. Los casos de prueba y los productores están marcados como sintéticos. |
-| **Privacidad** | Los productores se guardan con un alias. Al modelo solo se envía el texto del mensaje: ni teléfono ni nombre. |
+| **Privacidad** | Los productores se guardan con un alias. El número de WhatsApp se guarda solo para poder responder y en pantalla se ven únicamente sus últimos cuatro dígitos. Al modelo solo se envía el texto del mensaje: ni teléfono ni nombre. |
 | **Sesgos y alucinaciones** | El modelo puede dejar campos vacíos y debe citar el fragmento del mensaje del que sale cada dato; el código descarta lo que no aparece en el texto o no está en los catálogos. Los kilos, los costos y los montos los calcula el código. Se mide la tasa de datos inventados. |
 | **Supervisión humana** | El productor confirma su ficha con un "sí" antes de que se registre. El coordinador puede corregir cada carga y nada se avisa sin su aprobación. |
 
 ## Qué es real y qué es simulado
 
 - **Real:** localidades, distancias y trazo por carretera; precio del diésel; los mensajes que se escriben en vivo; todo el procesamiento.
-- **Simulado:** los productores, las siete cargas iniciales, el catálogo de camiones y el canal (chat web en lugar de WhatsApp).
+- **Simulado:** los productores iniciales, las siete cargas iniciales y el catálogo de camiones. WhatsApp funciona por un entorno de pruebas, no por un número propio del grupo.
 
 ## Limitaciones
 
 - No fue validado con productores ni transportistas durante el evento.
 - Solo mensajes de texto, un corredor y un grupo.
+- En el entorno de pruebas de WhatsApp cada celular debe unirse con un código antes de escribir.
 - No divide una carga entre camiones ni considera productos que no deben viajar juntos.
 - El destino se ubicó en un punto dentro del Mercado Nuevo Abasto (8vo anillo) según OpenStreetMap.
 - Los tiempos de carretera son de automóvil ajustados con un factor.

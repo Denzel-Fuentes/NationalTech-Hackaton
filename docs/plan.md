@@ -38,7 +38,7 @@
 | Debería | Asistente que pregunta lo que falta, confirma y responde "¿cuánto me toca?" | B implementación (12) |
 | Debería | Ruta por carretera dibujada en el mapa | A demo, D pitch |
 | Debería | Soporte en inglés | Bonus (+5) |
-| Si sobra tiempo | WhatsApp real | A datos reales, F adopción |
+| Debería | WhatsApp por un entorno de pruebas, con el chat web como respaldo | A datos reales, F adopción |
 | Si sobra tiempo | Modelo local para baja conectividad | Bonus (mismo tope de +5) |
 
 ## 4. Arquitectura
@@ -215,6 +215,7 @@ La duración del pitch es un supuesto; confirmar con la organización.
 - **Localidades del corredor:** Comarapa, Mataral, Los Negros, Pampagrande, Mairana y Samaipata. El orden y los km salen del motor de rutas.
 - **Modelo de lenguaje:** decidido; se documenta en el README.
 - **Declaración que piden las reglas del evento:** va en el README.
+- **Canal:** WhatsApp, por el entorno de pruebas de un proveedor de mensajería. El chat web usa el mismo servicio y queda como respaldo.
 
 ## 14. Recorte para una persona hasta el cierre
 
@@ -227,4 +228,4 @@ Orden estricto; cada paso termina en algo que funciona y en un commit.
 5. Extracción con el modelo de lenguaje y evaluación de los 30 casos.
 6. README: declaración, supuestos de impacto, costos, uso responsable y qué es simulado.
 
-**Fuera por tiempo:** WhatsApp real, modelo local y el asistente conversacional completo. Del asistente queda lo mínimo: preguntar el dato que falta y confirmar antes de registrar.
+**Fuera por tiempo:** modelo local y el asistente conversacional completo. Del asistente queda lo mínimo: preguntar el dato que falta y confirmar antes de registrar.
