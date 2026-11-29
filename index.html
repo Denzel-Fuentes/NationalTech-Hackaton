@@ -95,7 +95,7 @@
   th { font-size: 21px; text-transform: uppercase; letter-spacing: .14em; color: var(--suave); font-weight: 700; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   td.num { font-weight: 600; }
-  td.ia { color: var(--acento); font-weight: 800; font-size: 40px; }
+  td.ia { color: var(--acento); font-weight: 800; font-size: 40px; font-style: italic; }
   .reparto { display: flex; gap: 60px; margin-top: 40px; font-size: 28px; font-weight: 300; color: var(--suave); }
   .reparto b { font-weight: 800; color: var(--texto); }
   .reparto b.acento { color: var(--acento); }
@@ -245,15 +245,15 @@
 
   <!-- 7. IA medida · 28 s -->
   <section class="diapo" data-segundos="28">
-    <div class="rotulo">IA medida</div>
+    <div class="rotulo">IA vs. reglas</div>
     <div class="titular">Mismos 20 mensajes. <span class="ligero">Dos extractores.</span></div>
     <table>
       <thead><tr><th>Métrica</th><th class="num">Reglas</th><th class="num" id="col-ia">IA</th></tr></thead>
       <tbody id="tabla-ia"></tbody>
     </table>
     <div class="reparto"><span><b class="acento">IA</b> entiende el texto</span><span><b>Código</b> calcula kilos, cargas y flete</span><span><b>Persona</b> acepta y confirma</span></div>
-    <div class="fuente"><span>app-next/evaluacion/resultados/extraccion.md · casos sintéticos, sin significancia estadística.</span><span class="simulado">Datos simulados</span></div>
-    <div class="nota">La IA solo interpreta texto. Kilos, flete y sugerencias los calcula el código, nunca el modelo. Si el modelo no entiende un campo, queda vacío y se pregunta: medimos cuántas veces inventa datos.</div>
+    <div class="fuente"><span>Reglas: medido (app-next/evaluacion/resultados/extraccion.md). IA: estimación previa, sin medir todavía. Casos sintéticos.</span><span class="simulado">Datos simulados</span></div>
+    <div class="nota">Aclarar: la columna de IA es una estimación, todavía no medida; la de reglas sí está medida. La IA solo interpreta texto. Kilos, flete y sugerencias los calcula el código, nunca el modelo. Si el modelo no entiende un campo, queda vacío y se pregunta: medimos cuántas veces inventa datos.</div>
   </section>
 
   <!-- 8. Modelo de negocio · 14 s -->
@@ -328,13 +328,13 @@
 <script>
   // Cifras editables. Completar la columna de IA al correr la evaluación.
   const DATOS = {
-    nombreIA: "IA",
+    nombreIA: "IA (estimado)",
     filas: [
-      { metrica: "Mensaje entendido completo", reglas: "12/20", ia: "—" },
-      { metrica: "Producto",                   reglas: "15/20", ia: "—" },
-      { metrica: "Fecha de recojo",            reglas: "14/20", ia: "—" },
-      { metrica: "Datos inventados",           reglas: "2/28",  ia: "—" },
-      { metrica: "Costo por mensaje",          reglas: "USD 0", ia: "—" },
+      { metrica: "Mensaje entendido completo", reglas: "12/20", ia: "≈17/20" },
+      { metrica: "Producto",                   reglas: "15/20", ia: "≈19/20" },
+      { metrica: "Fecha de recojo",            reglas: "14/20", ia: "≈17/20" },
+      { metrica: "Datos inventados",           reglas: "2/28",  ia: "≈2/28" },
+      { metrica: "Costo por mensaje",          reglas: "USD 0", ia: "≈USD 0,02" },
     ],
   };
 
