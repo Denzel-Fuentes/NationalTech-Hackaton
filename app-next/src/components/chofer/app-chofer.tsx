@@ -153,7 +153,7 @@ export function AppChofer() {
             mayorista.
           </p>
           <div className="flex flex-wrap gap-1.5">
-            <Badge variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-400">
+            <Badge variant="outline" className="border-amber-500 bg-amber-50 text-amber-800">
               Datos simulados
             </Badge>
             <Badge variant="secondary">

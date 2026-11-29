@@ -108,7 +108,7 @@ export function SimuladorChat() {
         <div className="space-y-1">
           <h1 className="text-xl font-semibold tracking-tight">Chat del productor</h1>
           <p className="text-xs text-muted-foreground">Canal simulado: reemplaza a WhatsApp en la demostración.</p>
-          <Badge variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-400">
+          <Badge variant="outline" className="border-amber-500 bg-amber-50 text-amber-800">
             Datos simulados
           </Badge>
         </div>

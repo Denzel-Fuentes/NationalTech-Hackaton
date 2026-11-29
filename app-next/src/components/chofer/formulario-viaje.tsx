@@ -22,7 +22,7 @@ export function FormularioViaje({ chofer, fecha, localidades, onPublicado }: Pro
   // Por defecto, el pueblo más lejano: el camión recorre todo el corredor de bajada.
   const masLejana = [...localidades].sort((a, b) => b.km_mercado - a.km_mercado)[0];
   const [origen, setOrigen] = useState<string>(masLejana?.id ?? "");
-  const [horaSalida, setHoraSalida] = useState("05:00");
+  const [horaSalida, setHoraSalida] = useState("15:00");
   const [cargaPropia, setCargaPropia] = useState("0");
   const [enviando, setEnviando] = useState(false);
 
