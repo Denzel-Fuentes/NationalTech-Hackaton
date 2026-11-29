@@ -145,8 +145,8 @@ export function SimuladorChat() {
       </div>
 
       <section className="flex min-h-[50vh] flex-1 flex-col overflow-hidden rounded-xl ring-1 ring-foreground/10">
-        <div className="flex items-center gap-2 bg-primary px-4 py-2.5 text-primary-foreground">
-          <div className="flex size-8 items-center justify-center rounded-full bg-primary-foreground/20 text-sm font-semibold">
+        <div className="flex items-center gap-2 bg-secondary px-4 py-2.5 text-secondary-foreground">
+          <div className="flex size-8 items-center justify-center rounded-full bg-secondary-foreground/20 text-sm font-semibold">
             BC
           </div>
           <div className="leading-tight">
