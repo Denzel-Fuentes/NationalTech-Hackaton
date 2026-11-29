@@ -8,7 +8,7 @@ import json
 import re
 from datetime import date, timedelta
 
-from . import catalogos, db, extraccion, extraccion_reglas, servicio_planes, textos
+from . import canal_whatsapp, catalogos, db, extraccion, extraccion_reglas, servicio_planes, textos
 from .catalogos import sin_tildes
 from .normalizar import calcular_peso, campos_faltantes, limpiar_ficha, nombres_lugares
 
@@ -200,6 +200,25 @@ def recibir(productor_id: str, texto: str, hoy: date | None = None) -> dict:
     return {"respuesta": respuesta, "extractor": extractor, "aviso": aviso}
 
 
+def productor_de_contacto(numero: str) -> str:
+    """Productor asociado a un número de WhatsApp. Si escribe por primera vez,
+    se crea con un alias: en pantalla nunca aparece el número completo."""
+    with db.sesion() as con:
+        fila = con.execute("SELECT productor_id FROM contactos WHERE numero = ?", (numero,)).fetchone()
+        if fila:
+            return fila["productor_id"]
+        productor_id = f"w{con.execute('SELECT COUNT(*) FROM contactos').fetchone()[0] + 1:02d}"
+        con.execute("INSERT INTO productores (id, alias, localidad) VALUES (?, ?, '')",
+                    (productor_id, canal_whatsapp.alias_de(numero)))
+        con.execute("INSERT INTO contactos (numero, productor_id) VALUES (?, ?)", (numero, productor_id))
+        return productor_id
+
+
+def numero_de(con, productor_id: str) -> str | None:
+    fila = con.execute("SELECT numero FROM contactos WHERE productor_id = ?", (productor_id,)).fetchone()
+    return fila["numero"] if fila else None
+
+
 def hilo(con, productor_id: str) -> list[dict]:
     filas = con.execute("SELECT * FROM mensajes WHERE productor_id = ? ORDER BY id", (productor_id,))
     return [dict(f) for f in filas]
@@ -262,7 +281,7 @@ def reiniciar_demo(hoy: date | None = None) -> None:
     hoy = hoy or date.today()
     semilla = catalogos.semilla()
     with db.sesion() as con:
-        for tabla in ("mensajes", "cargas", "planes", "productores"):
+        for tabla in ("mensajes", "cargas", "planes", "contactos", "productores"):
             con.execute(f"DELETE FROM {tabla}")
         for p in semilla["productores"]:
             con.execute("INSERT INTO productores (id, alias, localidad) VALUES (?,?,?)",

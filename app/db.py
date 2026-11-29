@@ -10,6 +10,10 @@ CREATE TABLE IF NOT EXISTS productores (
     alias TEXT NOT NULL,
     localidad TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS contactos (
+    numero TEXT PRIMARY KEY,          -- solo para responder por WhatsApp; no se envía al modelo
+    productor_id TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS mensajes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     productor_id TEXT NOT NULL,

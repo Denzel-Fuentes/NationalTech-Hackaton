@@ -44,7 +44,7 @@ async function iniciar() {
   const [catalogos, salud] = await Promise.all([api("/api/catalogos"), api("/api/salud")]);
   const nombres = Object.fromEntries(catalogos.localidades.map((l) => [l.id, l.nombre]));
   selector.innerHTML = catalogos.productores
-    .map((p) => `<option value="${p.id}">${escapar(p.alias)} (${nombres[p.localidad]})</option>`).join("");
+    .map((p) => `<option value="${p.id}">${escapar(p.alias)}${nombres[p.localidad] ? ` (${nombres[p.localidad]})` : ""}</option>`).join("");
   selector.value = "p07";
   document.getElementById("extractor").textContent = "Entiende con: " + NOMBRE_EXTRACTOR[salud.extractor];
   document.getElementById("ejemplos").innerHTML = EJEMPLOS
@@ -54,6 +54,13 @@ async function iniciar() {
   document.getElementById("formulario").addEventListener("submit", (e) => { e.preventDefault(); enviar(campo.value); });
   cargarHilo();
   setInterval(cargarHilo, 3000);   // para ver llegar el aviso cuando el coordinador aprueba
+  setInterval(agregarProductoresNuevos, 5000);   // los que escriben por WhatsApp aparecen solos
+}
+
+async function agregarProductoresNuevos() {
+  const { productores } = await api("/api/catalogos");
+  const conocidos = new Set(Array.from(selector.options).map((o) => o.value));
+  productores.filter((p) => !conocidos.has(p.id)).forEach((p) => selector.add(new Option(p.alias, p.id)));
 }
 
 iniciar();

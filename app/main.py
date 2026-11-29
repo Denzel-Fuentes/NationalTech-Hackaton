@@ -3,14 +3,15 @@
 Arranque:  uvicorn app.main:app --port 8000
 """
 import json
+import urllib.parse
 from datetime import date, timedelta
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import catalogos, config, db, extraccion, servicio_mensajes, servicio_planes
+from . import canal_whatsapp, catalogos, config, db, extraccion, servicio_mensajes, servicio_planes
 
 app = FastAPI(title="Viajes compartidos de los valles al mercado mayorista")
 
@@ -42,7 +43,9 @@ def al_arrancar() -> None:
 @app.get("/api/salud")
 def salud() -> dict:
     return {"extractor": extraccion.modo_activo(), "modelo": config.MODELO_IA,
-            "hoy": date.today().isoformat()}
+            "hoy": date.today().isoformat(),
+            "whatsapp": {"puede_enviar": canal_whatsapp.puede_enviar(),
+                         "verifica_firma": bool(canal_whatsapp.url_publica())}}
 
 
 @app.get("/api/catalogos")
@@ -74,6 +77,40 @@ def recibir_mensaje(mensaje: MensajeEntrante) -> dict:
         return servicio_mensajes.recibir(mensaje.productor_id, mensaje.texto.strip())
     except ValueError as error:
         raise HTTPException(404, str(error))
+
+
+def _atender_whatsapp(productor_id: str, numero: str, texto: str) -> None:
+    respuesta = servicio_mensajes.recibir(productor_id, texto)["respuesta"]
+    canal_whatsapp.enviar(numero, respuesta)
+
+
+@app.post("/api/webhooks/whatsapp")
+async def webhook_whatsapp(request: Request, tareas: BackgroundTasks) -> Response:
+    """Entrada de WhatsApp (Twilio). Usa el mismo servicio que el chat web."""
+    cuerpo = (await request.body()).decode("utf-8")
+    campos = {clave: valores[0] for clave, valores
+              in urllib.parse.parse_qs(cuerpo, keep_blank_values=True).items()}
+    if canal_whatsapp.url_publica() and canal_whatsapp.puede_enviar():
+        firma = request.headers.get("X-Twilio-Signature", "")
+        if not canal_whatsapp.firma_valida(canal_whatsapp.url_publica() + request.url.path, campos, firma):
+            raise HTTPException(403, "Firma no válida")
+
+    numero, texto = campos.get("From", ""), campos.get("Body", "").strip()
+    if not numero.startswith("whatsapp:"):
+        raise HTTPException(400, "Mensaje sin remitente de WhatsApp")
+
+    def xml(contenido: str) -> Response:
+        return Response(content=contenido, media_type="application/xml")
+
+    if not texto:
+        return xml(canal_whatsapp.twiml("Por ahora solo puedo leer mensajes de texto."))
+    productor_id = servicio_mensajes.productor_de_contacto(numero)
+    if canal_whatsapp.puede_enviar():
+        # Contesta el webhook de inmediato y responde aparte: entender el mensaje
+        # con el modelo puede tardar más que el tiempo que espera el proveedor.
+        tareas.add_task(_atender_whatsapp, productor_id, numero, texto)
+        return xml(canal_whatsapp.twiml())
+    return xml(canal_whatsapp.twiml(servicio_mensajes.recibir(productor_id, texto)["respuesta"]))
 
 
 @app.get("/api/mensajes")
@@ -113,11 +150,17 @@ def ver_ultimo_plan(fecha: str) -> dict | None:
 
 
 @app.post("/api/planes/{plan_id}/aprobar")
-def aprobar_plan(plan_id: int) -> dict:
+def aprobar_plan(plan_id: int, tareas: BackgroundTasks) -> dict:
     with db.sesion() as con:
-        plan = servicio_planes.aprobar(con, plan_id)
-    if plan is None:
-        raise HTTPException(404, "Plan no encontrado")
+        resultado = servicio_planes.aprobar(con, plan_id)
+        if resultado is None:
+            raise HTTPException(404, "Plan no encontrado")
+        plan, avisos = resultado
+        # Los productores que escribieron por WhatsApp reciben su aviso por ese canal.
+        for productor_id, texto in avisos:
+            numero = servicio_mensajes.numero_de(con, productor_id)
+            if numero:
+                tareas.add_task(canal_whatsapp.enviar, numero, texto)
     return plan
 
 

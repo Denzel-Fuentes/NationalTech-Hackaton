@@ -112,19 +112,23 @@ def ultimo(con, fecha: str) -> dict | None:
     return _leer(fila) if fila else None
 
 
-def aprobar(con, plan_id: int) -> dict | None:
-    """La decisión crítica la toma una persona: nada se avisa sin este paso."""
+def aprobar(con, plan_id: int) -> tuple[dict, list[tuple[str, str]]] | None:
+    """La decisión crítica la toma una persona: nada se avisa sin este paso.
+    Devuelve el plan y los avisos (productor, texto) para entregarlos por su canal."""
     plan = obtener(con, plan_id)
     if plan is None:
         return None
+    avisos = []
     con.execute("UPDATE planes SET estado = 'aprobado', aprobado_en = CURRENT_TIMESTAMP WHERE id = ?",
                 (plan_id,))
     for viaje in plan["viajes"]:
         for parada in viaje["paradas"]:
             con.execute("UPDATE cargas SET estado = 'notificada' WHERE id = ?", (parada["id"],))
+            texto = textos.aviso_plan(parada, viaje, plan["fecha"])
             con.execute("INSERT INTO mensajes (productor_id, direccion, texto) VALUES (?, 'saliente', ?)",
-                        (parada["productor_id"], textos.aviso_plan(parada, viaje, plan["fecha"])))
-    return obtener(con, plan_id)
+                        (parada["productor_id"], texto))
+            avisos.append((parada["productor_id"], texto))
+    return obtener(con, plan_id), avisos
 
 
 def parada_de(con, productor_id: str) -> tuple[dict, dict, dict] | None:
