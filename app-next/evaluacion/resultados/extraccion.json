@@ -1,0 +1,208 @@
+{
+  "fecha": "2026-11-29",
+  "nota": "Casos sintéticos escritos para esta evaluación: 10 de desarrollo y 20 de prueba. Con tan pocos casos, las diferencias pequeñas no son concluyentes. No se evaluó el sistema con IA porque no hay ANTHROPIC_API_KEY configurada.",
+  "metricas": [
+    {
+      "clave": "ficha_exacta",
+      "nombre": "Mensaje entendido por completo"
+    },
+    {
+      "clave": "tipo_mensaje",
+      "nombre": "Tipo de mensaje"
+    },
+    {
+      "clave": "producto",
+      "nombre": "Producto"
+    },
+    {
+      "clave": "cantidad_valor",
+      "nombre": "Cantidad"
+    },
+    {
+      "clave": "cantidad_unidad",
+      "nombre": "Unidad"
+    },
+    {
+      "clave": "lugar_recojo",
+      "nombre": "Lugar de recojo"
+    },
+    {
+      "clave": "fecha_recojo",
+      "nombre": "Fecha de recojo"
+    },
+    {
+      "clave": "hora_recojo",
+      "nombre": "Hora de recojo"
+    },
+    {
+      "clave": "invencion",
+      "nombre": "Datos inventados (valor donde debía quedar vacío)"
+    },
+    {
+      "clave": "falsos_registros",
+      "nombre": "Mensajes que no eran oferta y se registraron"
+    },
+    {
+      "clave": "segundos",
+      "nombre": "Segundos por mensaje"
+    },
+    {
+      "clave": "costo_usd",
+      "nombre": "Costo por mensaje (USD)"
+    }
+  ],
+  "sistemas": {
+    "reglas": {
+      "nombre": "Reglas (sin IA)",
+      "test": {
+        "ficha_exacta": "12/20",
+        "tipo_mensaje": "16/20",
+        "producto": "15/20",
+        "cantidad_valor": "17/20",
+        "cantidad_unidad": "18/20",
+        "lugar_recojo": "17/20",
+        "fecha_recojo": "14/20",
+        "hora_recojo": "20/20",
+        "invencion": "2/28",
+        "falsos_registros": "0/3",
+        "segundos": "0.0",
+        "costo_usd": "0"
+      },
+      "dev": {
+        "ficha_exacta": "8/10",
+        "tipo_mensaje": "8/10",
+        "producto": "8/10",
+        "cantidad_valor": "8/10",
+        "cantidad_unidad": "8/10",
+        "lugar_recojo": "8/10",
+        "fecha_recojo": "8/10",
+        "hora_recojo": "9/10",
+        "invencion": "0/10",
+        "falsos_registros": "0/2",
+        "segundos": "0.0",
+        "costo_usd": "0"
+      },
+      "todos": {
+        "ficha_exacta": "20/30",
+        "tipo_mensaje": "24/30",
+        "producto": "23/30",
+        "cantidad_valor": "25/30",
+        "cantidad_unidad": "26/30",
+        "lugar_recojo": "25/30",
+        "fecha_recojo": "22/30",
+        "hora_recojo": "29/30",
+        "invencion": "2/38",
+        "falsos_registros": "0/5",
+        "segundos": "0.0",
+        "costo_usd": "0"
+      },
+      "por_categoria": {
+        "ambiguo": "1/4",
+        "completo": "5/5",
+        "incompleto": "3/5",
+        "ingles": "0/2",
+        "no_oferta": "5/5",
+        "tipeo_o_audio": "1/4",
+        "unidad_local": "5/5"
+      },
+      "fallos": [
+        {
+          "id": "C14",
+          "categoria": "incompleto",
+          "campos": [
+            "tipo_mensaje",
+            "fecha_recojo"
+          ]
+        },
+        {
+          "id": "C15",
+          "categoria": "incompleto",
+          "campos": [
+            "producto"
+          ]
+        },
+        {
+          "id": "C17",
+          "categoria": "ambiguo",
+          "campos": [
+            "tipo_mensaje",
+            "producto",
+            "fecha_recojo"
+          ]
+        },
+        {
+          "id": "C18",
+          "categoria": "ambiguo",
+          "campos": [
+            "cantidad_valor"
+          ]
+        },
+        {
+          "id": "C19",
+          "categoria": "ambiguo",
+          "campos": [
+            "fecha_recojo"
+          ]
+        },
+        {
+          "id": "C20",
+          "categoria": "tipeo_o_audio",
+          "campos": [
+            "tipo_mensaje",
+            "producto",
+            "cantidad_valor",
+            "cantidad_unidad",
+            "lugar_recojo",
+            "fecha_recojo"
+          ]
+        },
+        {
+          "id": "C21",
+          "categoria": "tipeo_o_audio",
+          "campos": [
+            "tipo_mensaje",
+            "producto",
+            "cantidad_valor",
+            "cantidad_unidad",
+            "lugar_recojo",
+            "fecha_recojo"
+          ]
+        },
+        {
+          "id": "C22",
+          "categoria": "tipeo_o_audio",
+          "campos": [
+            "producto",
+            "cantidad_valor",
+            "cantidad_unidad",
+            "lugar_recojo",
+            "fecha_recojo"
+          ]
+        },
+        {
+          "id": "C24",
+          "categoria": "ingles",
+          "campos": [
+            "tipo_mensaje",
+            "producto",
+            "cantidad_valor",
+            "cantidad_unidad",
+            "lugar_recojo",
+            "fecha_recojo",
+            "hora_recojo"
+          ]
+        },
+        {
+          "id": "C25",
+          "categoria": "ingles",
+          "campos": [
+            "tipo_mensaje",
+            "producto",
+            "lugar_recojo",
+            "fecha_recojo"
+          ]
+        }
+      ]
+    }
+  }
+}
